@@ -1,5 +1,10 @@
 // Ícones Lucide (licença ISC)
 const ICONES = {
+ "compass": "<path d=\"m16.24 7.76-1.804 5.411a2 2 0 0 1-1.265 1.265L7.76 16.24l1.804-5.411a2 2 0 0 1 1.265-1.265z\" /><circle cx=\"12\" cy=\"12\" r=\"10\" />",
+ "library": "<path d=\"m16 6 4 14\" /><path d=\"M12 6v14\" /><path d=\"M8 8v12\" /><path d=\"M4 4v16\" />",
+ "arrow-left": "<path d=\"m12 19-7-7 7-7\" /><path d=\"M19 12H5\" />",
+ "picture-in-picture-2": "<path d=\"M21 9V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v10c0 1.1.9 2 2 2h4\" /><rect width=\"10\" height=\"7\" x=\"12\" y=\"13\" rx=\"2\" />",
+ "chevron-down": "<path d=\"m6 9 6 6 6-6\" />",
  "house": "<path d=\"M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8\" /><path d=\"M3 10a2 2 0 0 1 .709-1.528l7-5.999a2 2 0 0 1 2.582 0l7 5.999A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z\" />",
  "history": "<path d=\"M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8\" /><path d=\"M3 3v5h5\" /><path d=\"M12 7v5l4 2\" />",
  "list": "<path d=\"M3 12h.01\" /><path d=\"M3 18h.01\" /><path d=\"M3 6h.01\" /><path d=\"M8 12h13\" /><path d=\"M8 18h13\" /><path d=\"M8 6h13\" />",
@@ -94,25 +99,25 @@ class CarregadorDemo {
 const botao = 'inline-flex items-center justify-center gap-2 min-h-[44px] rounded-lg px-4 font-semibold transition-colors disabled:opacity-50';
 const redondo = 'grid place-items-center w-11 h-11 rounded-full text-texto hover:bg-white/15';
 
-function Logo({ c }) {
+function Logo({ c, forma = 'aspect-square rounded-xl', sigla: tam = 'text-3xl' }) {
   const [falhou, setFalhou] = useState(false);
   useEffect(() => setFalhou(false), [c.logo]);
-  if (c.filme && !falhou) return html`<span className="block w-full aspect-video bg-black rounded-lg overflow-hidden">
-    <img src=${c.logo} alt="" loading="lazy" onError=${() => setFalhou(true)} className="w-full h-full object-cover" /></span>`;
-  if (c.logo && !falhou) return html`<span className="grid place-items-center w-full aspect-video bg-papel rounded-lg p-3">
+  if (c.filme) return html`<span className=${'relative block w-full overflow-hidden bg-alto ' + forma}>
+    ${!falhou && html`<img src=${c.poster || c.logo} alt="" loading="lazy" onError=${() => setFalhou(true)} className="w-full h-full object-cover" />`}
+    <span aria-hidden="true" className="absolute inset-x-0 bottom-0 px-2.5 pb-2.5 pt-14 bg-gradient-to-t from-black/90 to-transparent text-white text-[17px] font-bold leading-tight [text-wrap:balance]">${c.nome}</span></span>`;
+  if (c.logo && !falhou) return html`<span className=${'grid place-items-center w-full p-[14%] ' + (c.claro ? 'bg-[#33333a] ' : 'bg-papel ') + forma}>
     <img src=${c.logo} alt="" loading="lazy" onError=${() => setFalhou(true)} className="max-w-full max-h-full min-h-0 object-contain" /></span>`;
   const cores = ['#ffb39e', '#f6d06f', '#8fd6c8', '#a9cdf2', '#dcbcf0', '#c5dc8a', '#f2b8c9', '#e5d3b3'];
   let h = 0; for (const x of c.nome) h = (h * 31 + x.charCodeAt(0)) >>> 0;
   const partes = c.nome.replace(/^Teste: /, '').split(/[\s\-_.]+/).filter(Boolean);
   const sigla = (partes.length > 1 ? partes.slice(0, 3).map(p => p[0]).join('') : (partes[0] || '?').slice(0, 3)).toUpperCase();
-  return html`<span aria-hidden="true" style=${{ background: cores[h % cores.length] }}
-    className="grid place-items-center w-full aspect-video rounded-lg text-fundo text-2xl font-bold">${sigla}</span>`;
+  return html`<span aria-hidden="true" style=${{ background: cores[h % cores.length] }} className=${'grid place-items-center w-full text-fundo font-bold ' + tam + ' ' + forma}>${sigla}</span>`;
 }
 
 function Programacao({ proximos, minuto }) {
   const [tudo, setTudo] = useState(false);
   const vistos = tudo ? proximos.slice(0, 40) : proximos.slice(0, 5);
-  return html`<section aria-labelledby="t-prog" className="mx-4 sm:mx-0 mt-4 rounded-xl bg-painel p-4">
+  return html`<section aria-labelledby="t-prog" className="p-4">
     <h2 id="t-prog" className="m-0 mb-2 flex items-center gap-2 text-lg font-bold"><${Icone} n="calendar-clock" className="text-coral" />Programação</h2>
     <ol className="list-none m-0 p-0">${vistos.map(([a, b, t], i) => { const agora = a <= minuto && minuto < b;
       const novoDia = i > 0 && dia(a) !== dia(vistos[i - 1][0]);
@@ -124,7 +129,7 @@ function Programacao({ proximos, minuto }) {
     <p className="m-0 mt-3 text-sm text-fraco">Os horários podem mudar sem aviso da emissora.</p></section>`;
 }
 
-function Player({ canal, agora, fila, noAr, aoAbrir, anterior, favorito, aoFavoritar, aoTrocar, aoFechar }) {
+function Player({ canal, agora, fila, noAr, aoAbrir, anterior, proximos, minuto, mini, aoMinimizar, aoExpandir, favorito, aoFavoritar, aoTrocar, aoFechar }) {
   const video = useRef(), caixa = useRef(), timer = useRef();
   const [estado, setEstado] = useState('carregando'); // carregando | tocando | pausado | erro
   const [erro, setErro] = useState('');
@@ -135,8 +140,9 @@ function Player({ canal, agora, fila, noAr, aoAbrir, anterior, favorito, aoFavor
   const [tentativa, setTentativa] = useState(0);
   const [pos, setPos] = useState(0), [dur, setDur] = useState(0);
   const filme = !!canal.filme;
-  const [painel, setPainel] = useState(false), atual = useRef();
-  const i0 = Math.max(0, fila.indexOf(canal) - 60), vizinhos = painel ? fila.slice(i0, i0 + 150) : [];
+  const [painel, setPainel] = useState(''), atual = useRef();
+  const i0 = Math.max(0, fila.indexOf(canal) - 60), vizinhos = mini ? [] : fila.slice(i0, i0 + 150);
+  useEffect(() => { if (mini) setPainel(''); }, [mini]);
   useEffect(() => { if (!painel) return;
     // O Tailwind cria os estilos da lista logo depois que ela aparece; antes disso não há o que rolar.
     const espera = setTimeout(() => { const a = atual.current, ul = a?.closest('ul'); if (!ul) return;
@@ -205,54 +211,73 @@ function Player({ canal, agora, fila, noAr, aoAbrir, anterior, favorito, aoFavor
 
   useEffect(() => {
     const t = e => {
-      if (painel && ['Escape', 'Backspace'].includes(e.key)) { setPainel(false); e.preventDefault(); return; }
+      if (!mini && ['Escape', 'Backspace', 'GoBack', 'BrowserBack'].includes(e.key) && !e.target.closest('input')) { e.preventDefault(); painel ? setPainel('') : aoMinimizar(); return; }
       if (e.target.closest('input,textarea,dialog,button,a') || e.ctrlKey || e.metaKey || e.altKey) return;
-      const acao = { ' ': alternar, k: alternar, f: telaCheia, m: () => setMudo(x => !x), ArrowRight: () => filme ? pular(10) : aoTrocar(1), ArrowLeft: () => filme ? pular(-10) : aoTrocar(-1), l: () => setPainel(p => !p), ChannelUp: () => aoTrocar(1), ChannelDown: () => aoTrocar(-1),
-        ...(document.fullscreenElement ? { ArrowUp: () => setPainel(true), ArrowDown: () => { mostrar(); setTimeout(() => caixa.current?.querySelector('[data-tocar]')?.focus(), 50); } } : {}) }[e.key];
+      if (mini && /^Arrow/.test(e.key)) return;
+      const acao = { ' ': alternar, k: alternar, f: telaCheia, m: () => setMudo(x => !x), ArrowRight: () => filme ? pular(10) : aoTrocar(1), ArrowLeft: () => filme ? pular(-10) : aoTrocar(-1), l: () => mini ? aoExpandir() : setPainel(p => p === 'lista' ? '' : 'lista'), ChannelUp: () => aoTrocar(1), ChannelDown: () => aoTrocar(-1),
+        ...(!mini ? { ArrowUp: () => setPainel('lista'), ArrowDown: () => { mostrar(); setTimeout(() => caixa.current?.querySelector('[data-tocar]')?.focus(), 50); } } : {}) }[e.key];
       if (acao) { e.preventDefault(); acao(); mostrar(); }
     };
     addEventListener('keydown', t); return () => removeEventListener('keydown', t);
-  }, [aoTrocar, filme, painel]);
+  }, [aoTrocar, filme, painel, mini, aoMinimizar, aoExpandir]);
 
   const visivel = controles || painel || estado !== 'tocando';
-  return html`<section aria-label="Player" className="bg-black sm:rounded-xl overflow-hidden">
+  const some = mini || visivel ? '' : ' opacity-0 pointer-events-none';
+  const lista = (classe, comRef) => html`<ul aria-label=${filme ? 'Lista de filmes' : 'Lista de canais'} className=${'m-0 p-2 list-none ' + classe}>
+    ${vizinhos.map((c, i) => { const ar = noAr(c), este = c === canal; return html`<li key=${c.url + i}><button ref=${este && comRef ? atual : null} onClick=${() => aoAbrir(c, fila)} aria-current=${este ? 'true' : undefined}
+      className=${'w-full flex items-center gap-3 text-left rounded-lg p-2 min-h-[52px] ' + (este ? 'bg-coral text-fundo' : 'hover:bg-alto')}>
+      <span className=${'shrink-0 overflow-hidden ' + (filme ? 'w-10' : 'w-12')}><${Logo} c=${filme ? { ...c, filme: false, logo: '' } : c} forma="aspect-square rounded-lg" sigla="text-sm" /></span>
+      <span className="min-w-0 flex-1"><span className="block truncate font-semibold">${c.nome}</span><span className=${'block truncate text-sm ' + (este ? '' : 'text-fraco')}>${ar ? ar[2] : c.info || c.grupo}</span></span></button></li>`; })}</ul>`;
+  const ver = p => setPainel(x => x === p ? '' : p);
+
+  return html`<section aria-label="Player" data-cheio=${mini ? undefined : ''} className=${mini ? 'fixed z-40 right-3 bottom-[84px] md:bottom-4 w-[240px] sm:w-[340px] rounded-xl overflow-hidden bg-black ring-1 ring-linha shadow-2xl' : 'fixed inset-0 z-40 bg-fundo flex flex-col'}>
     <div ref=${caixa} onPointerMove=${mostrar} onPointerDown=${mostrar} onFocus=${mostrar}
-      className=${'relative bg-black w-full ' + (cheia ? 'h-full' : 'aspect-video max-h-[62vh]')}>
+      className=${'relative bg-black w-full shrink-0 ' + (mini ? 'aspect-video' : cheia ? 'h-full' : 'portrait:aspect-video landscape:h-full')}>
       <video ref=${video} playsInline className="absolute inset-0 w-full h-full"
         onPlaying=${() => setEstado('tocando')} onPause=${() => setEstado(s => s === 'erro' ? s : 'pausado')}
-        onWaiting=${() => setEstado('carregando')} onTimeUpdate=${e => filme && setPos(e.target.currentTime)} onClick=${() => visivel && matchMedia('(hover:hover)').matches && alternar()} onDoubleClick=${telaCheia} />
+        onWaiting=${() => setEstado('carregando')} onTimeUpdate=${e => filme && setPos(e.target.currentTime)}
+        onClick=${() => mini ? aoExpandir() : painel ? setPainel('') : visivel && matchMedia('(hover:hover)').matches && alternar()} onDoubleClick=${() => !mini && telaCheia()} />
       ${estado === 'carregando' && html`<div role="status" className="absolute inset-0 grid place-items-center pointer-events-none">
-        <span className="flex flex-col items-center gap-2"><${Icone} n="loader-circle" s=${44} className="animate-spin text-coral" /><span>${filme ? 'Carregando filme' : 'Carregando canal'}</span></span></div>`}
-      ${estado === 'erro' && html`<div role="alert" className="absolute inset-x-0 top-14 bottom-14 flex flex-col items-center justify-center gap-3 px-6 text-center">
+        <span className="flex flex-col items-center gap-2"><${Icone} n="loader-circle" s=${mini ? 28 : 48} className="animate-spin text-coral" />${!mini && html`<span>${filme ? 'Carregando filme' : 'Carregando canal'}</span>`}</span></div>`}
+      ${estado === 'erro' && (mini ? html`<p role="alert" className="absolute inset-x-3 bottom-3 m-0 text-sm text-center">Não abriu. Toque para ver.</p>` : html`<div role="alert" className="absolute inset-x-0 top-14 bottom-14 flex flex-col items-center justify-center gap-3 px-6 text-center">
         <p className="m-0 max-w-md text-[15px]">${erro}</p>
-        <button id="tentar" onClick=${() => setTentativa(t => t + 1)} className=${botao + ' bg-coral text-fundo'}><${Icone} n="refresh-cw" />Tentar de novo</button></div>`}
-      <div className=${'absolute inset-x-0 top-0 flex items-center gap-2 p-2 pl-4 bg-gradient-to-b from-black/80 to-transparent transition-opacity ' + (visivel ? '' : 'opacity-0 pointer-events-none')}>
-        <div className="flex-1 min-w-0"><p className="m-0 truncate font-semibold text-lg leading-tight">${canal.nome}</p>
-          ${agora && html`<p className="m-0 truncate text-sm">${agora[2]}, até ${hora(agora[1])}</p>`}</div>
-        ${anterior && html`<button onClick=${() => aoAbrir(anterior, fila)} aria-label=${'Voltar para ' + anterior.nome} title=${'Voltar para ' + anterior.nome} className=${redondo}><${Icone} n="history" /></button>`}
-        <button onClick=${() => setPainel(p => !p)} aria-expanded=${painel} aria-label=${filme ? 'Lista de filmes' : 'Lista de canais'} className=${redondo + (painel ? ' !text-coral' : '')}><${Icone} n="list" s=${22} /></button>
-        <button onClick=${aoFavoritar} aria-pressed=${favorito} aria-label="Favoritar canal" className=${redondo + (favorito ? ' !text-coral' : '')}><${Icone} n="star" cheio=${favorito} /></button>
-        <button onClick=${aoFechar} aria-label="Fechar player" className=${redondo}><${Icone} n="x" s=${22} /></button>
+        <button id="tentar" onClick=${() => setTentativa(t => t + 1)} className=${botao + ' bg-coral text-fundo'}><${Icone} n="refresh-cw" />Tentar de novo</button></div>`)}
+      ${mini ? html`<div className=${'absolute inset-x-0 top-0 flex items-center gap-1 pl-3 bg-gradient-to-b from-black/85 to-transparent transition-opacity' + some}>
+          <p className="m-0 flex-1 min-w-0 truncate font-semibold text-[15px]">${canal.nome}</p>
+          <button onClick=${alternar} aria-label=${estado === 'pausado' ? 'Reproduzir' : 'Pausar'} className=${redondo}><${Icone} n=${estado === 'pausado' ? 'play' : 'pause'} cheio /></button>
+          <button onClick=${aoExpandir} aria-label="Ampliar player" className=${redondo}><${Icone} n="maximize" /></button>
+          <button onClick=${aoFechar} aria-label="Fechar player" className=${redondo}><${Icone} n="x" /></button></div>`
+      : html`<${React.Fragment}>
+      <div className=${'absolute inset-x-0 top-0 flex items-center gap-1 p-2 md:p-4 bg-gradient-to-b from-black/85 to-transparent transition-opacity' + some}>
+        <button onClick=${aoMinimizar} aria-label="Voltar e deixar em miniatura" className=${redondo}><${Icone} n="arrow-left" s=${24} /></button>
+        <div className="flex-1 min-w-0 pl-1"><p className="m-0 truncate font-semibold text-lg md:text-2xl leading-tight">${canal.nome}</p>
+          ${(agora || filme) && html`<p className="m-0 truncate text-sm md:text-base">${agora ? `${agora[2]}, até ${hora(agora[1])}` : canal.info}</p>`}</div>
+        ${anterior && html`<button onClick=${() => aoAbrir(anterior, fila.includes(anterior) ? fila : [anterior, ...fila])} aria-label=${'Voltar para ' + anterior.nome} title=${'Voltar para ' + anterior.nome} className=${redondo}><${Icone} n="history" /></button>`}
+        ${proximos.length > 0 && html`<button onClick=${() => ver('prog')} aria-expanded=${painel === 'prog'} aria-label="Programação" title="Programação" className=${redondo + (cheia ? '' : ' portrait:!hidden') + (painel === 'prog' ? ' !text-coral' : '')}><${Icone} n="calendar-clock" s=${22} /></button>`}
+        <button onClick=${() => ver('lista')} aria-expanded=${painel === 'lista'} aria-label=${filme ? 'Lista de filmes' : 'Lista de canais'} title=${filme ? 'Filmes' : 'Canais'} className=${redondo + (cheia ? '' : ' portrait:!hidden') + (painel === 'lista' ? ' !text-coral' : '')}><${Icone} n="list" s=${24} /></button>
+        <button onClick=${aoFavoritar} aria-pressed=${favorito} aria-label="Favoritar" className=${redondo + (favorito ? ' !text-coral' : '')}><${Icone} n="star" s=${22} cheio=${favorito} /></button>
+        <button onClick=${aoFechar} aria-label="Fechar player" className=${redondo}><${Icone} n="x" s=${24} /></button>
       </div>
-      ${painel && html`<ul aria-label=${filme ? 'Lista de filmes' : 'Lista de canais'} className="absolute z-10 right-0 top-14 bottom-0 w-[78%] max-w-[340px] m-0 p-2 list-none overflow-y-auto bg-fundo">
-        ${vizinhos.map((c, i) => { const ar = noAr(c); return html`<li key=${c.url + i}><button ref=${c === canal ? atual : null} onClick=${() => { aoAbrir(c, fila); if (!cheia) setPainel(false); }} aria-current=${c === canal ? 'true' : undefined}
-          className=${'w-full text-left rounded-lg px-3 py-2 min-h-[44px] ' + (c === canal ? 'bg-coral text-fundo' : 'hover:bg-alto')}><span className="block truncate font-semibold">${c.nome}</span>
-          <span className=${'block truncate text-sm ' + (c === canal ? '' : 'text-fraco')}>${ar ? ar[2] : c.info || c.grupo}</span></button></li>`; })}</ul>`}
-      <div className=${'absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/80 to-transparent transition-opacity ' + (visivel ? '' : 'opacity-0 pointer-events-none')}>
-        ${filme && dur > 0 && html`<div className="flex items-center gap-3 px-4 pt-4 text-sm tabular-nums"><span>${tempo(pos)}</span>
+      ${painel && html`<div className="absolute z-10 right-0 top-[60px] md:top-[76px] bottom-0 w-[78%] max-w-[380px] overflow-y-auto bg-fundo/95 rounded-tl-2xl">
+        ${painel === 'lista' ? lista('', true) : html`<${Programacao} proximos=${proximos} minuto=${minuto} />`}</div>`}
+      <div className=${'absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/85 to-transparent transition-opacity' + some}>
+        ${filme && dur > 0 && html`<div className="flex items-center gap-3 px-4 md:px-7 pt-4 text-sm tabular-nums"><span>${tempo(pos)}</span>
           <input id="posicao" type="range" min="0" max=${Math.floor(dur)} step="1" value=${Math.floor(pos)} aria-label="Posição do filme" aria-valuetext=${tempo(pos)} className="flex-1 min-w-0 h-8"
             onChange=${e => { video.current.currentTime = +e.target.value; setPos(+e.target.value); }} /><span>${tempo(dur)}</span></div>`}
-        <div className="flex items-center gap-1 p-2">
+        <div className="flex items-center gap-1 p-2 md:p-4">
         <button onClick=${() => aoTrocar(-1)} aria-label=${filme ? 'Filme anterior' : 'Canal anterior'} className=${redondo}><${Icone} n="skip-back" /></button>
-        <button data-tocar onClick=${alternar} aria-label=${estado === 'pausado' ? 'Reproduzir' : 'Pausar'} className=${redondo}><${Icone} n=${estado === 'pausado' ? 'play' : 'pause'} s=${26} cheio /></button>
+        <button data-tocar onClick=${alternar} aria-label=${estado === 'pausado' ? 'Reproduzir' : 'Pausar'} className=${redondo}><${Icone} n=${estado === 'pausado' ? 'play' : 'pause'} s=${28} cheio /></button>
         <button onClick=${() => aoTrocar(1)} aria-label=${filme ? 'Próximo filme' : 'Próximo canal'} className=${redondo}><${Icone} n="skip-forward" /></button>
         <span className="flex-1" />
         <button onClick=${() => setMudo(m => !m)} aria-label=${mudo ? 'Ligar o som' : 'Desligar o som'} className=${redondo}><${Icone} n=${mudo || !volume ? 'volume-x' : 'volume-2'} s=${22} /></button>
         <input id="volume" type="range" min="0" max="1" step="0.05" aria-label="Volume" value=${mudo ? 0 : volume} className="w-20 sm:w-28 h-11"
           onChange=${e => { setVolume(+e.target.value); setMudo(+e.target.value === 0); }} />
         <button onClick=${telaCheia} aria-label=${cheia ? 'Sair da tela cheia' : 'Tela cheia'} className=${redondo}><${Icone} n=${cheia ? 'minimize' : 'maximize'} s=${22} /></button>
-      </div></div>
+        </div></div><//>`}
     </div>
+    ${!mini && html`<div className="landscape:hidden flex-1 min-h-0 overflow-y-auto pb-6">
+      ${proximos.length > 0 && html`<${Programacao} key=${canal.url} proximos=${proximos} minuto=${minuto} />`}
+      <h2 className="m-0 px-4 pt-3 text-lg font-bold">${filme ? 'Mais filmes' : 'Outros canais'}</h2>${lista('', false)}</div>`}
   </section>`;
 }
 
@@ -311,7 +336,7 @@ function Listas({ listas, ativa, aoUsar, aoAdicionar, aoApagar, aoFechar }) {
 
 // Navegação por setas (teclado e controle remoto): leva o foco ao item mais próximo naquela direção.
 function mover(dir) {
-  const raiz = document.querySelector('dialog[open]') || document.fullscreenElement || document.body;
+  const raiz = document.querySelector('dialog[open]') || document.fullscreenElement || document.querySelector('[data-cheio]') || document.body;
   const todos = [...raiz.querySelectorAll('button,a[href],input:not([hidden])')].filter(e => !e.disabled && (e.checkVisibility ? e.checkVisibility({ visibilityProperty: true }) : e.offsetParent));
   const a = document.activeElement;
   if (!a || a === document.body || !raiz.contains(a)) { (raiz.querySelector('main button') || todos[0])?.focus(); return; }
@@ -330,34 +355,74 @@ function mover(dir) {
   if (melhor) { melhor.focus({ preventScroll: true }); melhor.scrollIntoView({ block: 'nearest', inline: 'nearest' }); }
 }
 
-function Cartao({ c, ativo, favorito, ar, aoAbrir, aoFavoritar, feito }) {
-  return html`<div className=${'relative min-w-0 h-full rounded-xl bg-painel hover:bg-alto ' + (ativo ? 'ring-2 ring-coral' : '')}>
-    <button onClick=${aoAbrir} className="block w-full h-full text-left p-2 rounded-xl scroll-my-20"><${Logo} c=${c} />
-      ${feito > 0 && html`<span className="block h-1 mt-1 rounded bg-linha overflow-hidden"><span className="block h-full bg-coral" style=${{ width: feito + '%' }} /></span>`}
-      <span className="block pl-1 pr-9 pt-2 font-semibold leading-snug truncate">${c.nome}</span>
-      <span className=${'block pl-1 pr-9 pb-1 text-sm ' + (ar ? 'text-[#ffb39e] truncate' : c.info ? 'text-fraco min-h-[44px]' : 'text-fraco truncate')}>${ar ? 'Agora: ' + ar[2] : c.info || c.grupo}</span></button>
+function Cartao({ c, ativo, favorito, ar, aoAbrir, aoFavoritar, aoFocar, feito }) {
+  return html`<div className="group relative min-w-0" onMouseEnter=${aoFocar} onFocus=${aoFocar}>
+    <button onClick=${aoAbrir} className="block w-full text-center rounded-xl !outline-none scroll-my-24">
+      <span className=${'block relative rounded-xl transition-transform duration-150 group-hover:scale-[1.04] group-focus-within:scale-[1.04] group-focus-within:ring-[3px] ring-coral ' + (ativo ? 'ring-[3px]' : '')}>
+        <${Logo} c=${c} forma=${(c.filme ? 'aspect-[2/3]' : 'aspect-square') + ' rounded-xl'} />
+        ${ar && html`<span aria-hidden="true" className="absolute inset-x-3 bottom-2 h-1 rounded bg-black/25 overflow-hidden"><span className="block h-full bg-[#d8492a]" style=${{ width: ar[3] + '%' }} /></span>`}
+        ${feito > 0 && html`<span aria-hidden="true" className="absolute inset-x-2 bottom-1 h-1 rounded bg-white/30 overflow-hidden"><span className="block h-full bg-coral" style=${{ width: feito + '%' }} /></span>`}</span>
+      <span className=${c.filme ? 'sr-only' : 'block pt-2 px-1 font-semibold leading-snug line-clamp-2'}>${c.nome}</span>
+      <span className=${'block px-1 text-sm leading-snug line-clamp-2 ' + (c.filme ? 'pt-2 ' : '') + (ar ? 'text-[#ffb39e]' : 'text-fraco')}>${ar ? ar[2] : c.info || c.grupo}</span></button>
     <button onClick=${aoFavoritar} aria-pressed=${favorito} aria-label=${'Favoritar ' + c.nome}
-      className=${'absolute right-0 bottom-1 grid place-items-center w-11 h-11 rounded-full ' + (favorito ? 'text-coral' : 'text-fraco hover:text-texto')}><${Icone} n="star" cheio=${favorito} /></button></div>`;
+      className=${'absolute right-1 top-1 grid place-items-center w-10 h-10 rounded-full bg-black/60 text-white transition-opacity ' + (favorito ? '!text-coral' : 'opacity-0 pointer-events-none md:pointer-events-auto group-hover:opacity-100 focus:opacity-100')}><${Icone} n="star" s=${18} cheio=${favorito} /></button></div>`;
 }
 
-function Faixa({ titulo, itens, cartao, verTodos }) {
+// Cartão largo do que está no ar: logotipo, programa e quanto falta.
+function NoAr({ c, ar, ativo, aoAbrir }) {
+  return html`<button onClick=${aoAbrir} className=${'flex items-center gap-4 w-full h-full p-3 rounded-2xl text-left bg-painel hover:bg-alto scroll-my-24 ' + (ativo ? 'ring-[3px] ring-coral' : '')}>
+    <span className="shrink-0 w-[84px]"><${Logo} c=${c} /></span>
+    <span className="flex-1 min-w-0"><span className="block truncate text-fraco text-[15px]">${c.nome}</span>
+      <span className="block text-lg font-bold leading-tight line-clamp-2">${ar[2]}</span>
+      <span aria-hidden="true" className="block h-1 mt-2.5 rounded bg-linha overflow-hidden"><span className="block h-full bg-coral" style=${{ width: ar[3] + '%' }} /></span>
+      <span className="block mt-1.5 text-sm text-fraco">até ${hora(ar[1])}</span></span></button>`;
+}
+
+function Faixa({ titulo, itens, cartao, verTodos, largura }) {
   const ref = useRef();
-  const rolar = d => ref.current.scrollBy({ left: d * ref.current.clientWidth * 0.85, behavior: 'smooth' });
   if (!itens.length) return null;
-  return html`<section className="pt-7" aria-label=${titulo}>
-    <div className="flex items-center gap-1 px-4 sm:px-0 pb-1"><h2 className="m-0 flex-1 min-w-0 truncate text-xl font-bold">${titulo}</h2>
-      ${verTodos && html`<button onClick=${verTodos} className="min-h-[44px] px-3 rounded-lg text-[#ffb39e] font-semibold hover:bg-alto">Ver todos</button>`}
-      <button tabIndex="-1" onClick=${() => rolar(-1)} aria-label=${'Voltar em ' + titulo} className=${redondo + ' !hidden sm:!grid'}><${Icone} n="chevron-left" s=${22} /></button>
-      <button tabIndex="-1" onClick=${() => rolar(1)} aria-label=${'Avançar em ' + titulo} className=${redondo + ' !hidden sm:!grid'}><${Icone} n="chevron-right" s=${22} /></button></div>
-    <ul ref=${ref} className="list-none m-0 flex gap-3 overflow-x-auto snap-x px-4 sm:px-1 py-1 scroll-px-4 sm:scroll-px-1" style=${{ scrollbarWidth: 'thin', scrollbarColor: '#3a3a40 transparent' }}>
-      ${itens.map((c, i) => html`<li key=${c.url + i} className="snap-start shrink-0 w-[164px] sm:w-[190px]">${cartao(c, itens)}</li>`)}</ul></section>`;
+  const rolar = d => ref.current.scrollBy({ left: d * ref.current.clientWidth * 0.85, behavior: 'smooth' });
+  return html`<section className="pt-6 md:pt-8" aria-label=${titulo}>
+    <div className="flex items-center gap-1 pb-2"><h2 className="m-0 flex-1 min-w-0 truncate text-xl md:text-2xl font-semibold">${titulo}</h2>
+      <button tabIndex="-1" onClick=${() => rolar(-1)} aria-label=${'Voltar em ' + titulo} className=${redondo + ' !hidden md:!grid text-fraco'}><${Icone} n="chevron-left" s=${22} /></button>
+      <button tabIndex="-1" onClick=${() => rolar(1)} aria-label=${'Avançar em ' + titulo} className=${redondo + ' !hidden md:!grid text-fraco'}><${Icone} n="chevron-right" s=${22} /></button>
+      ${verTodos && html`<button onClick=${verTodos} className="min-h-[44px] pl-3 pr-1 rounded-lg text-fraco hover:text-texto flex items-center gap-1">Ver tudo<${Icone} n="chevron-right" s=${18} /></button>`}</div>
+    <ul ref=${ref} className="list-none m-0 -mx-4 md:-mx-3 px-4 md:px-3 py-2 flex gap-4 md:gap-6 overflow-x-auto snap-x scroll-px-4 md:scroll-px-3" style=${{ scrollbarWidth: 'none' }}>
+      ${itens.map((c, i) => html`<li key=${c.url + i} className=${'snap-start shrink-0 ' + (largura || 'w-[116px] md:w-[148px]')}>${cartao(c, itens)}</li>`)}</ul></section>`;
+}
+
+const Grade = ({ itens, cartao }) => html`<ul className="list-none m-0 p-0 grid gap-x-4 gap-y-6 md:gap-x-6 grid-cols-[repeat(auto-fill,minmax(104px,1fr))] md:grid-cols-[repeat(auto-fill,minmax(136px,1fr))]">
+  ${itens.map((c, i) => html`<li key=${c.url + i} className="min-w-0">${cartao(c, itens)}</li>`)}</ul>`;
+
+const Vazio = ({ children }) => html`<p className="text-fraco max-w-[60ch] py-4 m-0">${children}</p>`;
+
+function Escolha({ id, rotulo, valor, opcoes, aoMudar }) {
+  return html`<label className="relative block min-w-0 grow basis-[44%] md:grow-0 md:basis-[220px]"><span className="sr-only">${rotulo}</span>
+    <select id=${id} value=${valor} onChange=${e => aoMudar(e.target.value)} className="w-full h-12 pl-5 pr-11 rounded-full bg-painel hover:bg-alto text-texto text-base border-0 appearance-none cursor-pointer truncate">
+      ${opcoes.map(([v, t]) => html`<option key=${v} value=${v} className="bg-painel text-texto">${t}</option>`)}</select>
+    <${Icone} n="chevron-down" s=${18} className="absolute right-4 top-[15px] text-fraco pointer-events-none" /></label>`;
+}
+
+// Painel ao lado da grade, como uma ficha do canal ou filme em foco.
+function Detalhes({ c, ar, proximos, favorito, aoAbrir, aoFavoritar }) {
+  return html`<aside aria-label="Detalhes" className="hidden xl:flex flex-col sticky top-2 w-[340px] shrink-0 h-[calc(100dvh-100px)] rounded-3xl bg-painel p-6">
+    <div className=${c.filme ? 'w-[150px] mx-auto' : 'w-[130px] mx-auto'}><${Logo} c=${c} forma=${(c.filme ? 'aspect-[2/3]' : 'aspect-square') + ' rounded-2xl'} /></div>
+    <p className="m-0 mt-5 text-2xl font-bold leading-tight text-center">${c.nome}</p>
+    <p className="m-0 mt-1 text-fraco text-center">${c.info || c.grupo}</p>
+    <div className="flex-1 min-h-0 overflow-hidden mt-5">
+      ${ar ? html`<p className="m-0 text-sm text-fraco">No ar agora</p><p className="m-0 text-lg font-semibold leading-snug">${ar[2]}</p>
+        <div className="h-1 mt-2 rounded bg-linha overflow-hidden"><div className="h-full bg-coral" style=${{ width: ar[3] + '%' }} /></div>
+        <ol className="list-none m-0 mt-4 p-0">${proximos.slice(1, 6).map(p => html`<li key=${p[0]} className="flex gap-4 py-1"><span className="w-12 shrink-0 text-fraco tabular-nums">${hora(p[0])}</span><span className="min-w-0 truncate">${p[2]}</span></li>`)}</ol>`
+      : html`<p className="m-0 text-fraco">${c.filme ? 'Filme em domínio público, tocado do Internet Archive.' : 'Canal ao vivo. A programação deste canal não está disponível.'}</p>`}</div>
+    <div className="flex gap-3 pt-4"><button onClick=${aoFavoritar} aria-pressed=${favorito} aria-label=${'Guardar ' + c.nome} className=${'grid place-items-center w-14 h-14 rounded-full bg-alto hover:bg-linha ' + (favorito ? 'text-coral' : '')}><${Icone} n="star" s=${22} cheio=${favorito} /></button>
+      <button onClick=${aoAbrir} className="flex-1 h-14 rounded-full bg-coral text-fundo font-bold text-lg flex items-center justify-center gap-2 hover:bg-[#ff9378]"><${Icone} n="play" cheio />Assistir</button></div></aside>`;
 }
 
 // Guia em linha do tempo: um canal por linha, 4 pixels por minuto.
 function Guia({ canais, proximos, minuto, canal, aoAbrir }) {
   const PX = 4, HORAS = 8, ini = Math.floor(minuto / 30) * 30, fim = ini + HORAS * 60;
   const nome = 'sticky left-0 z-10 shrink-0 w-[104px] sm:w-[170px] bg-fundo';
-  return html`<div className="mx-4 sm:mx-0 overflow-x-auto rounded-xl border border-linha" style=${{ scrollPaddingLeft: '180px' }}>
+  return html`<div className="overflow-x-auto rounded-xl border border-linha" style=${{ scrollPaddingLeft: '180px' }}>
     <div className="relative w-max">
       <div className="flex text-sm text-fraco border-b border-linha"><div className=${nome + ' px-3 py-2'}>Canal</div>
         ${Array.from({ length: HORAS * 2 }, (_, i) => html`<div key=${i} style=${{ width: 30 * PX }} className="shrink-0 py-2 pl-2 tabular-nums border-l border-linha">${hora(ini + i * 30)}</div>`)}</div>
@@ -372,160 +437,141 @@ function Guia({ canais, proximos, minuto, canal, aoAbrir }) {
     </div></div>`;
 }
 
-const SECOES = [['inicio', 'Início', 'house'], ['tv', 'TV ao vivo', 'tv'], ['guia', 'Guia de programação', 'calendar-days'], ['filmes', 'Filmes', 'film'], ['servicos', 'Serviços grátis', 'gift']];
+const SECOES = [['inicio', 'Início', 'house'], ['descobrir', 'Descobrir', 'compass'], ['guia', 'Guia', 'calendar-days'], ['biblioteca', 'Biblioteca', 'library'], ['servicos', 'Grátis', 'gift']];
 
 function App() {
   const [listas, setListas] = useState(() => [EXEMPLO, ...pegar('listas', [])]);
   const [ativa, setAtiva] = useState(() => pegar('ativa', 'exemplo'));
   const [favs, setFavs] = useState(() => pegar('favoritos', []));
   const [recentes, setRecentes] = useState(() => pegar('recentes', []));
-  const [secao, setSecao] = useState('inicio');
-  const [grupo, setGrupo] = useState(TODOS), [busca, setBusca] = useState('');
-  const [tocando, setTocando] = useState(null); // { canal, fila }
-  const [menu, setMenu] = useState(false), [modal, setModal] = useState(false), [limite, setLimite] = useState(PAGINA);
-  const topo = useRef();
+  const [secao, setSecao] = useState('inicio'), [busca, setBusca] = useState('');
+  const [tipo, setTipo] = useState('tv'), [grupo, setGrupo] = useState(TODOS), [mostrar, setMostrar] = useState('todos');
+  const [foco, setFoco] = useState(null), [limite, setLimite] = useState(PAGINA);
+  const [tocando, setTocando] = useState(null), [cheio, setCheio] = useState(false); // tocando: { canal, fila }
+  const [modal, setModal] = useState(false);
+  const rolo = useRef();
   const [guia, setGuia] = useState({}), [minuto, setMinuto] = useState(() => Math.floor(Date.now() / 60000));
   useEffect(() => { baixarGuia().then(setGuia);
     const m = setInterval(() => setMinuto(Math.floor(Date.now() / 60000)), 30000), g = setInterval(() => baixarGuia().then(setGuia), 3 * 3600000);
     return () => { clearInterval(m); clearInterval(g); }; }, []);
 
-  const canal = tocando?.canal;
-  const inicio = secao === 'inicio', filmes = secao === 'filmes', servicos = secao === 'servicos', naGuia = secao === 'guia';
+  const canal = tocando?.canal, termo = limpa(busca.trim());
   const tv = listas.find(l => l.id === ativa) || EXEMPLO;
-  const lista = useMemo(() => filmes ? CINEMA : inicio ? { canais: [...tv.canais, ...CINEMA.canais] } : tv, [filmes, inicio, tv]);
   const favSet = useMemo(() => new Set(favs), [favs]);
   const porUrl = useMemo(() => new Map([...CINEMA.canais, ...tv.canais].map(c => [c.url, c])), [tv]);
+  const indice = useMemo(() => new Map([...CINEMA.canais, ...tv.canais].map(c => [c, limpa(c.nome + ' ' + c.grupo)])), [tv]);
 
   // O guia vale só para os canais que vêm no app: em listas da pessoa o mesmo nome pode ser outro canal.
   const proximos = c => c?.app && Object.hasOwn(guia, c.nome) ? guia[c.nome].filter(p => p[1] > minuto) : [];
-  const noAr = c => { const p = proximos(c)[0]; return p && p[0] <= minuto ? p : null; };
+  const noAr = c => { const p = proximos(c)[0]; return p && p[0] <= minuto ? [...p, (minuto - p[0]) / (p[1] - p[0]) * 100] : null; };
 
-  const grupos = useMemo(() => { const m = new Map(); lista.canais.forEach(c => m.set(c.grupo, (m.get(c.grupo) || 0) + 1)); return [...m]; }, [lista]);
-  const indice = useMemo(() => lista.canais.map(c => limpa(c.nome + ' ' + c.grupo)), [lista]);
-  const visiveis = useMemo(() => { const t = limpa(busca.trim());
-    return lista.canais.filter((c, i) => (grupo === TODOS || (grupo === FAVORITOS ? favSet.has(c.url) : c.grupo === grupo)) && indice[i].includes(t)); }, [lista, indice, grupo, busca, favSet]);
-  useEffect(() => setLimite(PAGINA), [lista, grupo, busca]);
+  const fonte = tipo === 'filmes' ? CINEMA.canais : tv.canais;
+  const grupos = useMemo(() => [...new Set(fonte.map(c => c.grupo))], [fonte]);
+  const achados = fonte.filter(c => (grupo === TODOS || c.grupo === grupo) && (mostrar === 'todos' || (mostrar === 'favoritos' ? favSet.has(c.url) : noAr(c))));
+  useEffect(() => { setLimite(PAGINA); setFoco(null); }, [fonte, grupo, mostrar, termo]);
+
+  const minimizar = useCallback(() => { if (document.fullscreenElement) document.exitFullscreen(); if (history.state?.player) history.back(); else setCheio(false); }, []);
+  const expandir = useCallback(() => { setCheio(true); try { if (!history.state?.player) history.pushState({ player: true }, ''); } catch {} }, []);
+  useEffect(() => { const v = () => setCheio(!!history.state?.player); addEventListener('popstate', v); return () => removeEventListener('popstate', v); }, []);
 
   useEffect(() => {
     const t = e => {
-      if (e.key === 'Escape') { setMenu(false); return; }
       if (!/^Arrow/.test(e.key) || e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey || e.shiftKey) return;
-      const campo = e.target.closest('input,textarea'), lados = e.key === 'ArrowLeft' || e.key === 'ArrowRight';
-      if (campo && lados) return;
-      // Sem foco em botão, as setas são do player (trocar canal ou avançar o filme).
-      if (canal && !e.target.closest('button,a,input,dialog') && (lados || document.fullscreenElement)) return;
+      const lados = e.key === 'ArrowLeft' || e.key === 'ArrowRight';
+      if (e.target.closest('input,textarea') && lados || e.target.closest('select') && !lados) return;
+      // No player aberto, sem foco em botão, as setas são dele (trocar canal, avançar o filme, abrir a lista).
+      if (canal && cheio && !e.target.closest('button,a,input,dialog')) return;
       e.preventDefault(); mover(e.key);
     };
     addEventListener('keydown', t); return () => removeEventListener('keydown', t);
-  }, [canal]);
+  }, [canal, cheio]);
 
-  const irPara = (s, g = TODOS) => { setSecao(s); setGrupo(g); setBusca(''); setMenu(false); if (!canal) topo.current?.scrollTo(0, 0); };
-  const usar = id => { setSecao('tv'); setAtiva(id); guardar('ativa', id); setGrupo(TODOS); setBusca(''); setTocando(null); };
+  const irPara = s => { setSecao(s); setBusca(''); rolo.current?.scrollTo(0, 0); };
+  const descobrir = (t, g = TODOS, m = 'todos') => { setTipo(t); setGrupo(g); setMostrar(m); irPara('descobrir'); };
+  const fechar = () => { if (cheio) minimizar(); setTocando(null); };
+  const usar = id => { setAtiva(id); guardar('ativa', id); setTocando(null); descobrir('tv'); };
   const adicionar = l => {
     const novas = [...listas, l]; setListas(novas); usar(l.id);
     return guardar('listas', novas.slice(1)) ? '' : 'Lista aberta, mas ela é grande demais para ficar salva neste navegador. Será preciso enviá-la de novo na próxima vez.';
   };
   const apagar = id => { const novas = listas.filter(l => l.id !== id); setListas(novas); guardar('listas', novas.slice(1)); if (id === ativa) usar('exemplo'); };
   const favoritar = c => setFavs(f => { const n = f.includes(c.url) ? f.filter(u => u !== c.url) : [...f, c.url]; guardar('favoritos', n); return n; });
-  const marcar = c => setRecentes(r => { const n = [c.url, ...r.filter(u => u !== c.url)].slice(0, 20); guardar('recentes', n); return n; });
-  const tocar = (c, fila) => { setTocando({ canal: c, fila }); marcar(c); };
-  const abrir = (c, fila) => { tocar(c, fila); topo.current?.scrollTo({ top: 0, behavior: 'smooth' }); };
+  const tocar = (c, fila) => { setTocando({ canal: c, fila }); setRecentes(r => { const n = [c.url, ...r.filter(u => u !== c.url)].slice(0, 30); guardar('recentes', n); return n; }); };
+  const abrir = (c, fila) => { tocar(c, fila); expandir(); };
   const trocar = useCallback(p => { if (!tocando) return; const { canal: c, fila } = tocando, i = fila.indexOf(c); tocar(fila[(Math.max(i, 0) + p + fila.length) % fila.length], fila); }, [tocando]);
+
   const vistos = recentes.map(u => porUrl.get(u)).filter(Boolean);
   const anterior = canal && vistos.find(c => c !== canal && !!c.filme === !!canal.filme);
-
-  const posicoes = useMemo(() => pegar('posicoes', {}), [secao, canal]);
+  const posicoes = useMemo(() => pegar('posicoes', {}), [secao, canal, cheio]);
   const feito = c => c.filme && posicoes[c.url] ? Math.min(98, posicoes[c.url] / 60 / (+(c.info.match(/(\d+) min/) || [])[1] || 90) * 100) : 0;
-  const cartao = (c, fila) => html`<${Cartao} c=${c} ativo=${canal === c} favorito=${favSet.has(c.url)} ar=${noAr(c)} feito=${feito(c)} aoAbrir=${() => abrir(c, fila)} aoFavoritar=${() => favoritar(c)} />`;
+  const cartao = (c, fila) => html`<${Cartao} c=${c} ativo=${canal === c} favorito=${favSet.has(c.url)} ar=${noAr(c)} feito=${feito(c)} aoAbrir=${() => abrir(c, fila)} aoFavoritar=${() => favoritar(c)} aoFocar=${() => setFoco(c)} />`;
+  const mesmoTipo = fila => (c => abrir(c, fila.filter(x => !!x.filme === !!c.filme)));
+  const cartaoMisto = (c, fila) => html`<${Cartao} c=${c} ativo=${canal === c} favorito=${favSet.has(c.url)} ar=${noAr(c)} feito=${feito(c)} aoAbrir=${() => mesmoTipo(fila)(c)} aoFavoritar=${() => favoritar(c)} />`;
 
-  const item = (id, nome, n, icone) => html`<li key=${id}><button onClick=${() => { setGrupo(id); setMenu(false); }} aria-current=${grupo === id ? 'true' : undefined}
-    className=${'w-full flex items-center gap-3 min-h-[44px] px-3 rounded-lg text-left ' + (grupo === id ? 'bg-coral text-fundo font-semibold' : 'hover:bg-alto')}>
-    <${Icone} n=${icone} /><span className="flex-1 min-w-0 truncate">${nome}</span><span className=${'text-sm tabular-nums ' + (grupo === id ? '' : 'text-fraco')}>${n}</span></button></li>`;
-
-  const servVis = window.SERVICOS.filter(s => limpa(s.nome + ' ' + s.desc).includes(limpa(busca.trim())));
-  const comGuia = tv.canais.filter(c => proximos(c).length && limpa(c.nome).includes(limpa(busca.trim())));
-  const casa = inicio && !busca.trim();
-  const n = servicos ? servVis.length : naGuia ? comGuia.length : visiveis.length;
-  const titulo = servicos ? 'Serviços grátis' : naGuia ? 'Guia de programação' : inicio ? 'Resultados' : grupo === TODOS ? (filmes ? 'Todos os filmes' : 'Todos os canais') : grupo === FAVORITOS ? 'Favoritos' : grupo;
-  const unidade = (servicos ? ['serviço', 'serviços'] : filmes ? ['filme', 'filmes'] : inicio ? ['resultado', 'resultados'] : ['canal', 'canais'])[n === 1 ? 0 : 1];
-  const dica = filmes ? 'Buscar filme' : servicos ? 'Buscar serviço' : inicio ? 'Buscar canal ou filme' : 'Buscar canal';
-
-  const corpo = () => {
-    if (casa) return html`<${Casa} ...${{ tv, vistos, favSet, porUrl, favs, posicoes, noAr, canal, cartao, abrir, irPara, minuto }} />`;
-    if (servicos) return n ? html`<p className="px-4 sm:px-0 mt-0 mb-4 text-fraco text-[15px] max-w-[65ch]">Abrem no site oficial, fora do player. Alguns pedem cadastro.</p>
-      <ul className="list-none m-0 px-4 sm:px-0 grid sm:grid-cols-[repeat(auto-fill,minmax(260px,1fr))] gap-3">${servVis.map(s => html`<li key=${s.url}><a href=${s.url} target="_blank" rel="noopener" className="flex items-start gap-3 h-full rounded-xl bg-painel hover:bg-alto p-4 text-texto no-underline">
-        <span className="flex-1 min-w-0"><b className="block text-lg">${s.nome}</b><span className="block">${s.desc}</span><span className="block text-fraco text-sm mt-1">${s.nota}</span></span><${Icone} n="external-link" className="text-coral mt-1" /></a></li>`)}</ul>`
-      : html`<p className="px-4 sm:px-0 text-fraco">Nenhum serviço com esse nome.</p>`;
-    if (naGuia) return n ? html`<p className="px-4 sm:px-0 mt-0 mb-4 text-fraco text-[15px] max-w-[65ch]">Toque em um programa para abrir o canal. Os horários podem mudar sem aviso da emissora.</p>
-      <${Guia} canais=${comGuia} proximos=${proximos} minuto=${minuto} canal=${canal} aoAbrir=${abrir} />`
-      : html`<p className="px-4 sm:px-0 text-fraco">${tv !== EXEMPLO ? 'O guia cobre só os canais abertos que vêm no app. Troque de lista no menu para vê-lo.' : busca ? 'Nenhum canal do guia com esse nome.' : 'A programação não carregou. Confira a internet e abra o player de novo.'}</p>`;
-    return html`${filmes && html`<p className="px-4 sm:px-0 mt-0 mb-4 text-fraco text-[15px] max-w-[65ch]">Clássicos em domínio público, até 1956, tocados do Internet Archive. Os legendados estão indicados; os demais têm falas ou cartelas no idioma original.</p>`}
-      ${n ? html`<ul className="list-none m-0 px-4 sm:px-0 grid grid-cols-2 sm:grid-cols-[repeat(auto-fill,minmax(168px,1fr))] gap-3">${visiveis.slice(0, limite).map((c, i) => html`<li key=${c.url + i} className="min-w-0">${cartao(c, visiveis)}</li>`)}</ul>`
-      : html`<p className="px-4 sm:px-0 text-fraco">${grupo === FAVORITOS && !busca ? (filmes ? 'Nenhum filme favorito. Toque na estrela de um filme para guardá-lo aqui.' : 'Nenhum favorito nesta lista. Toque na estrela de um canal para guardá-lo aqui.') : 'Nada encontrado. Tente outro nome ou outra categoria.'}</p>`}
-      ${n > limite && html`<div className="text-center pt-6"><button onClick=${() => setLimite(l => l + PAGINA)} className=${botao + ' bg-alto hover:bg-linha'}>Mostrar mais</button></div>`}`;
-  };
-
-  return html`<div className="flex h-[100dvh] bg-fundo text-texto text-base">
-    ${menu && html`<div onClick=${() => setMenu(false)} className="fixed inset-0 z-20 bg-black/60 md:hidden" />`}
-    <nav id="menu" aria-label="Menu" className=${'fixed md:static inset-y-0 left-0 z-30 w-[270px] shrink-0 flex flex-col bg-painel transition-transform md:visible md:translate-x-0 ' + (menu ? '' : 'invisible -translate-x-full')}>
-      <div className="flex items-center justify-between h-16 pl-5 pr-2"><p className="m-0 flex items-center gap-2.5 text-xl font-bold"><${Icone} n="tv" s=${24} className="text-coral" />Janela Player</p>
-        <button onClick=${() => setMenu(false)} aria-label="Fechar menu" className=${redondo + ' md:hidden'}><${Icone} n="x" s=${22} /></button></div>
-      <ul className="flex-1 min-h-0 overflow-y-auto list-none m-0 px-2 py-1 flex flex-col gap-0.5">
-        ${SECOES.map(([id, nome, icone]) => html`<li key=${id}><button onClick=${() => irPara(id)} aria-current=${secao === id ? 'page' : undefined}
-          className=${'w-full flex items-center gap-3 min-h-[46px] px-3 rounded-lg text-left font-semibold ' + (secao === id ? 'bg-alto' : 'hover:bg-alto')}><${Icone} n=${icone} s=${22} className=${secao === id ? 'text-coral' : 'text-fraco'} />${nome}</button></li>`)}
-        ${(filmes || secao === 'tv') && html`<${React.Fragment}><li aria-hidden="true" className="border-t border-linha my-2" />
-          ${item(TODOS, filmes ? 'Todos os filmes' : 'Todos os canais', lista.canais.length, 'layout-grid')}
-          ${item(FAVORITOS, 'Favoritos', lista.canais.filter(c => favSet.has(c.url)).length, 'star')}
-          <li className="px-3 pt-4 pb-1 text-sm text-fraco">Categorias</li>
-          ${grupos.map(([g, q]) => item(g, g, q, 'folder'))}<//>`}</ul>
-      <div className="p-3 border-t border-linha"><p className="m-0 mb-2 px-1 text-sm text-fraco truncate">Lista de TV: ${tv.nome}</p>
-        <button id="abrir-listas" onClick=${() => { setMenu(false); setModal(true); }} className=${botao + ' w-full bg-alto hover:bg-linha'}><${Icone} n="list-plus" />Trocar ou adicionar</button></div>
-    </nav>
-    <div ref=${topo} className="flex-1 min-w-0 overflow-y-auto scroll-pt-20 scroll-pb-6">
-      <header className="sticky top-0 z-20 flex items-center gap-2 h-16 px-3 sm:px-6 bg-fundo">
-        <button onClick=${() => setMenu(true)} aria-label="Abrir menu" aria-expanded=${menu} className=${redondo + ' md:hidden -ml-1'}><${Icone} n="menu" s=${24} /></button>
-        <label className="flex-1 min-w-0 flex items-center gap-3 h-11 rounded-lg bg-painel px-4 focus-within:outline focus-within:outline-2 focus-within:outline-coral"><${Icone} n="search" className="text-fraco" />
-          <input id="busca" type="search" value=${busca} onChange=${e => setBusca(e.target.value)} placeholder=${dica} aria-label=${dica} className="w-full min-w-0 bg-transparent border-0 text-base text-texto placeholder:text-fraco !outline-none" /></label>
-        <button onClick=${() => setModal(true)} aria-label="Adicionar lista" className=${botao + ' bg-coral text-fundo hover:bg-[#ff9378] px-3 sm:px-4'}><${Icone} n="list-plus" /><span className="hidden sm:inline">Adicionar lista</span></button>
-      </header>
-      <main className="sm:px-6 pb-10">
-        ${canal && html`<${Player} canal=${canal} agora=${noAr(canal)} fila=${tocando.fila} noAr=${noAr} anterior=${anterior} aoAbrir=${tocar} favorito=${favSet.has(canal.url)} aoFavoritar=${() => favoritar(canal)} aoTrocar=${trocar} aoFechar=${() => setTocando(null)} />`}
-        ${canal && !naGuia && proximos(canal).length > 0 && html`<${Programacao} key=${canal.url} proximos=${proximos(canal)} minuto=${minuto} />`}
-        ${casa ? html`<h1 className="sr-only">Início</h1>` : html`<div className="flex items-baseline justify-between gap-3 px-4 sm:px-0 pt-5 pb-3"><h1 className="m-0 text-2xl font-bold truncate">${titulo}</h1>
-          <span className="shrink-0 text-fraco text-[15px]">${n} ${unidade}</span></div>`}
-        ${corpo()}
-      </main>
-    </div>
-    ${modal && html`<${Listas} listas=${listas} ativa=${ativa} aoUsar=${usar} aoAdicionar=${adicionar} aoApagar=${apagar} aoFechar=${() => setModal(false)} />`}
-  </div>`;
-}
-
-// Tela inicial: destaque do que está no ar e faixas por assunto.
-function Casa({ tv, vistos, favs, porUrl, posicoes, noAr, canal, cartao, abrir, irPara, minuto }) {
-  const faixas = useMemo(() => { const m = new Map(); tv.canais.forEach(c => { if (c.grupo === 'Demonstração') return; if (!m.has(c.grupo)) { if (m.size >= 12) return; m.set(c.grupo, []); } const a = m.get(c.grupo); if (a.length < 24) a.push(c); }); return [...m]; }, [tv]);
-  const cinema = useMemo(() => { const m = new Map(); CINEMA.canais.forEach(c => m.set(c.grupo, [...(m.get(c.grupo) || []), c])); return [...m]; }, []);
-  const aoVivo = tv.canais.filter(noAr);
-  const destaque = vistos.find(noAr) || aoVivo.find(c => c.nome === 'TV Brasil') || aoVivo[0];
-  const ar = destaque && noAr(destaque);
   const continuar = Object.keys(posicoes).map(u => porUrl.get(u)).filter(c => c?.filme);
   const favoritos = favs.map(u => porUrl.get(u)).filter(Boolean);
-  const recentes = vistos.filter(c => !c.filme).slice(0, 12);
-  return html`<div>
-    ${ar && !canal && html`<section aria-label="Em destaque" className="bg-coral text-fundo sm:rounded-2xl p-5 sm:p-8 flex items-center gap-8">
-      <div className="flex-1 min-w-0"><p className="m-0 font-semibold">${destaque.nome}, no ar agora</p>
-        <p className="m-0 mt-1 text-[34px] sm:text-5xl font-bold leading-[1.05] [text-wrap:balance] line-clamp-3">${ar[2]}</p>
-        <div className="mt-4 max-w-sm h-1.5 rounded bg-fundo/25 overflow-hidden"><div className="h-full bg-fundo" style=${{ width: (minuto - ar[0]) / (ar[1] - ar[0]) * 100 + '%' }} /></div>
-        <p className="m-0 mt-2">De ${hora(ar[0])} às ${hora(ar[1])}</p>
-        <div className="flex flex-wrap gap-2 mt-5"><button onClick=${() => abrir(destaque, tv.canais)} className=${botao + ' bg-fundo text-texto hover:bg-alto px-6'}><${Icone} n="play" cheio />Assistir</button>
-          <button onClick=${() => irPara('guia')} className=${botao + ' border border-fundo hover:bg-fundo/10'}><${Icone} n="calendar-days" />Ver o guia</button></div></div>
-      <div className="hidden lg:block w-[300px] shrink-0" aria-hidden="true"><${Logo} c=${destaque} /></div></section>`}
-    <${Faixa} titulo="Continuar assistindo" itens=${continuar} cartao=${cartao} />
-    <${Faixa} titulo="Vistos recentemente" itens=${recentes} cartao=${cartao} />
-    <${Faixa} titulo="Favoritos" itens=${favoritos} cartao=${cartao} />
-    <${Faixa} titulo="No ar agora" itens=${aoVivo} cartao=${cartao} verTodos=${() => irPara('guia')} />
-    ${faixas.map(([g, cs]) => html`<${Faixa} key=${g} titulo=${g} itens=${cs} cartao=${cartao} verTodos=${() => irPara('tv', g)} />`)}
-    ${cinema.map(([g, cs]) => html`<${Faixa} key=${'f' + g} titulo=${'Filmes: ' + g.toLowerCase()} itens=${cs} cartao=${cartao} verTodos=${() => irPara('filmes', g)} />`)}
-  </div>`;
+  const aoVivo = tv.canais.filter(noAr);
+  const servicos = (ss) => html`<ul className="list-none m-0 p-0 grid sm:grid-cols-[repeat(auto-fill,minmax(270px,1fr))] gap-3">${ss.map(s => html`<li key=${s.url}><a href=${s.url} target="_blank" rel="noopener" className="flex items-start gap-3 h-full rounded-2xl bg-painel hover:bg-alto p-4 text-texto no-underline">
+    <span className="flex-1 min-w-0"><b className="block text-lg">${s.nome}</b><span className="block">${s.desc}</span><span className="block text-fraco text-sm mt-1">${s.nota}</span></span><${Icone} n="external-link" className="text-coral mt-1" /></a></li>`)}</ul>`;
+  const H1 = ({ children }) => html`<h1 className="m-0 pt-3 pb-4 text-2xl md:text-3xl font-semibold">${children}</h1>`;
+
+  const telas = {
+    inicio: () => html`<h1 className="sr-only">Início</h1>
+      <${Faixa} titulo="Continuar assistindo" itens=${continuar} cartao=${cartao} />
+      <${Faixa} titulo="No ar agora" itens=${aoVivo} largura="w-[290px] md:w-[330px]" cartao=${(c, fila) => html`<${NoAr} c=${c} ar=${noAr(c)} ativo=${canal === c} aoAbrir=${() => abrir(c, fila)} />`} verTodos=${() => irPara('guia')} />
+      <${Faixa} titulo="Seus favoritos" itens=${favoritos} cartao=${cartaoMisto} verTodos=${() => irPara('biblioteca')} />
+      <${Faixa} titulo="Vistos recentemente" itens=${vistos.slice(0, 20)} cartao=${cartaoMisto} verTodos=${() => irPara('biblioteca')} />
+      <${Faixas} canais=${tv.canais} prefixo="" cartao=${cartao} verTodos=${g => descobrir('tv', g)} />
+      <${Faixas} canais=${CINEMA.canais} prefixo="Filmes: " cartao=${cartao} verTodos=${g => descobrir('filmes', g)} />`,
+    descobrir: () => { const alvo = foco && achados.includes(foco) ? foco : achados[0]; return html`<h1 className="sr-only">Descobrir</h1>
+      <div className="flex gap-7 items-start pt-2"><div className="flex-1 min-w-0">
+        <div className="flex flex-wrap gap-2 md:gap-3 pb-6">
+          <${Escolha} id="f-tipo" rotulo="Tipo" valor=${tipo} aoMudar=${v => { setTipo(v); setGrupo(TODOS); setMostrar('todos'); }} opcoes=${[['tv', 'TV ao vivo'], ['filmes', 'Filmes']]} />
+          <${Escolha} id="f-grupo" rotulo="Categoria" valor=${grupo} aoMudar=${setGrupo} opcoes=${[[TODOS, 'Todas as categorias'], ...grupos.map(g => [g, g])]} />
+          <${Escolha} id="f-mostrar" rotulo="Mostrar" valor=${mostrar} aoMudar=${setMostrar} opcoes=${[['todos', 'Mostrar tudo'], ...(tipo === 'tv' ? [['noar', 'Com programação']] : []), ['favoritos', 'Só favoritos']]} /></div>
+        ${achados.length ? html`<${Grade} itens=${achados.slice(0, limite)} cartao=${c => cartao(c, achados)} />` : html`<${Vazio}>${mostrar === 'favoritos' ? 'Nenhum favorito aqui ainda. Abra um canal e toque na estrela.' : 'Nada com esses filtros.'}<//>`}
+        ${achados.length > limite && html`<div className="text-center pt-8"><button onClick=${() => setLimite(l => l + PAGINA)} className=${botao + ' rounded-full bg-painel hover:bg-alto px-8'}>Mostrar mais</button></div>`}</div>
+        ${alvo && html`<${Detalhes} c=${alvo} ar=${noAr(alvo)} proximos=${proximos(alvo)} favorito=${favSet.has(alvo.url)} aoAbrir=${() => abrir(alvo, achados)} aoFavoritar=${() => favoritar(alvo)} />`}</div>`; },
+    guia: () => { const cs = tv.canais.filter(c => proximos(c)[0]?.[0] < minuto + 450); return html`<${H1}>Guia de programação<//>
+      ${cs.length ? html`<p className="mt-0 mb-4 text-fraco max-w-[65ch]">Toque em um programa para abrir o canal. Os horários podem mudar sem aviso da emissora.</p><${Guia} canais=${cs} proximos=${proximos} minuto=${minuto} canal=${canal} aoAbrir=${abrir} />`
+      : html`<${Vazio}>${tv !== EXEMPLO ? 'O guia cobre só os canais abertos que vêm no app. Toque em Listas para voltar a eles.' : 'A programação não carregou. Confira a internet e abra o player de novo.'}<//>`}`; },
+    biblioteca: () => html`<${H1}>Biblioteca<//>
+      ${!favoritos.length && !vistos.length && html`<${Vazio}>Aqui ficam seus favoritos e o que você já assistiu. Abra um canal e toque na estrela para guardá-lo.<//>`}
+      ${[['Continuar assistindo', continuar], ['Favoritos', favoritos], ['Vistos recentemente', vistos]].map(([t, cs]) => cs.length > 0 && html`<section key=${t} className="pb-8"><h2 className="m-0 pb-3 text-xl font-semibold">${t}</h2><${Grade} itens=${cs} cartao=${cartaoMisto} /></section>`)}`,
+    servicos: () => html`<${H1}>Serviços grátis<//><p className="mt-0 mb-4 text-fraco max-w-[65ch]">Abrem no site oficial, fora do player. Alguns pedem cadastro.</p>${servicos(window.SERVICOS)}`,
+  };
+  const resultados = () => { const acha = l => l.filter(c => indice.get(c).includes(termo)).slice(0, PAGINA);
+    const cs = acha(tv.canais), fs = acha(CINEMA.canais), ss = window.SERVICOS.filter(s => limpa(s.nome + ' ' + s.desc).includes(termo));
+    const naTv = tv.canais.filter(c => { const a = noAr(c); return a && limpa(a[2]).includes(termo) && !cs.includes(c); });
+    return html`<${H1}>${cs.length + fs.length + ss.length + naTv.length ? `Resultados para “${busca.trim()}”` : `Nada encontrado para “${busca.trim()}”`}<//>
+      ${[['Canais', cs], ['Passando agora', naTv], ['Filmes', fs]].map(([t, l]) => l.length > 0 && html`<section key=${t} className="pb-8" aria-label=${t}><h2 className="m-0 pb-3 text-xl font-semibold">${t}</h2><${Grade} itens=${l} cartao=${cartao} /></section>`)}
+      ${ss.length > 0 && html`<section><h2 className="m-0 pb-3 text-xl font-semibold">Serviços grátis</h2>${servicos(ss)}</section>`}`; };
+
+  const aba = ([id, nome, icone]) => html`<li key=${id} className="flex-1 md:flex-none"><button onClick=${() => irPara(id)} aria-current=${secao === id && !termo ? 'page' : undefined}
+    className=${'w-full flex flex-col items-center justify-center gap-1 h-16 md:h-[72px] rounded-xl text-[13px] hover:text-texto md:hover:bg-painel ' + (secao === id && !termo ? 'text-coral font-semibold' : 'text-fraco')}><${Icone} n=${icone} s=${25} />${nome}</button></li>`;
+
+  return html`<${React.Fragment}>
+  <div ...${(canal && cheio ? { inert: '' } : {})} className="flex flex-col h-[100dvh] bg-fundo text-texto text-base">
+    <header className="shrink-0 flex items-center gap-3 md:gap-6 h-16 md:h-[76px] px-4 md:px-6">
+      <p className="m-0 shrink-0 md:w-[200px] flex items-center gap-2.5 text-xl font-bold"><${Icone} n="tv" s=${28} className="text-coral" /><span className="hidden md:inline">Janela Player</span></p>
+      <label className="flex-1 max-w-[460px] mx-auto min-w-0 flex items-center gap-3 h-12 rounded-full bg-painel px-5 focus-within:outline focus-within:outline-2 focus-within:outline-coral">
+        <input id="busca" type="search" value=${busca} onChange=${e => setBusca(e.target.value)} placeholder="Buscar canal, programa ou filme" aria-label="Buscar canal, programa ou filme" className="w-full min-w-0 bg-transparent border-0 text-base text-texto placeholder:text-fraco !outline-none" /><${Icone} n="search" className="text-fraco" /></label>
+      <div className="shrink-0 md:w-[200px] flex justify-end"><button id="abrir-listas" onClick=${() => setModal(true)} aria-label="Suas listas" title=${'Lista em uso: ' + tv.nome} className=${botao + ' rounded-full bg-painel hover:bg-alto !px-3 md:!px-5'}><${Icone} n="list-plus" s=${22} /><span className="hidden md:inline">Listas</span></button></div>
+    </header>
+    <div className="flex-1 min-h-0 flex flex-col-reverse md:flex-row">
+      <nav aria-label="Menu" className="shrink-0 border-t border-painel md:border-0 md:w-[104px] md:px-3"><ul className="list-none m-0 p-0 flex md:flex-col md:gap-2 md:pt-2">${SECOES.map(aba)}</ul></nav>
+      <main ref=${rolo} className="relative flex-1 min-w-0 min-h-0 overflow-y-auto px-4 md:pl-4 md:pr-8 pb-28 md:pb-10 scroll-py-10">${termo ? resultados() : telas[secao]()}</main>
+    </div>
+  </div>
+  ${canal && html`<${Player} canal=${canal} agora=${noAr(canal)} proximos=${proximos(canal)} minuto=${minuto} fila=${tocando.fila} noAr=${noAr} anterior=${anterior} mini=${!cheio} aoMinimizar=${minimizar} aoExpandir=${expandir}
+    aoAbrir=${tocar} favorito=${favSet.has(canal.url)} aoFavoritar=${() => favoritar(canal)} aoTrocar=${trocar} aoFechar=${fechar} />`}
+  ${modal && html`<${Listas} listas=${listas} ativa=${ativa} aoUsar=${usar} aoAdicionar=${adicionar} aoApagar=${apagar} aoFechar=${() => setModal(false)} />`}<//>`;
+}
+
+// Uma faixa por categoria (até 12, com 24 itens cada).
+function Faixas({ canais, prefixo, cartao, verTodos }) {
+  const fs = useMemo(() => { const m = new Map(); canais.forEach(c => { if (c.grupo === 'Demonstração') return; if (!m.has(c.grupo)) { if (m.size >= 12) return; m.set(c.grupo, []); } const a = m.get(c.grupo); if (a.length < 24) a.push(c); }); return [...m]; }, [canais]);
+  return fs.map(([g, cs]) => html`<${Faixa} key=${g} titulo=${prefixo ? prefixo + g.toLowerCase() : g} itens=${cs} cartao=${cartao} verTodos=${() => verTodos(g)} />`);
 }
 ReactDOM.createRoot(document.getElementById('app')).render(html`<${App} />`);
 }

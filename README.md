@@ -21,3 +21,5 @@ e da grade oficial da DW. Se hospedar em outro endereço, troque a constante `GU
 Setas: andar pelos itens. Com o vídeo em uso: esquerda e direita trocam o canal (ou pulam 10 s no filme).
 Em tela cheia, seta para cima abre a lista de canais e seta para baixo mostra os controles.
 Espaço: pausar. F: tela cheia. M: som. L: lista de canais.
+
+`posters/`: cenas dos próprios filmes em domínio público, usadas como capa.
