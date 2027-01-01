@@ -15,3 +15,9 @@ hospedagem com https (GitHub Pages, Netlify etc.) e abra o endereço. No celular
 `guia.json` traz os horários de cerca de 30 canais. No repositório, a ação "Atualizar programação" refaz o arquivo duas
 vezes por dia com `ferramentas/guia.py`, a partir do [EPG-Scrapper-BR](https://github.com/marcoshimselfxd/EPG-Scrapper-BR)
 e da grade oficial da DW. Se hospedar em outro endereço, troque a constante `GUIA` em `app.js`.
+
+## Teclas e controle remoto
+
+Setas: andar pelos itens. Com o vídeo em uso: esquerda e direita trocam o canal (ou pulam 10 s no filme).
+Em tela cheia, seta para cima abre a lista de canais e seta para baixo mostra os controles.
+Espaço: pausar. F: tela cheia. M: som. L: lista de canais.
