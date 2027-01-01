@@ -1,0 +1,312 @@
+// Ícones Lucide (licença ISC)
+const ICONES = {
+ "menu": "<line x1=\"4\" x2=\"20\" y1=\"12\" y2=\"12\" /><line x1=\"4\" x2=\"20\" y1=\"6\" y2=\"6\" /><line x1=\"4\" x2=\"20\" y1=\"18\" y2=\"18\" />",
+ "x": "<path d=\"M18 6 6 18\" /><path d=\"m6 6 12 12\" />",
+ "search": "<circle cx=\"11\" cy=\"11\" r=\"8\" /><path d=\"m21 21-4.3-4.3\" />",
+ "star": "<path d=\"M11.525 2.295a.53.53 0 0 1 .95 0l2.31 4.679a2.123 2.123 0 0 0 1.595 1.16l5.166.756a.53.53 0 0 1 .294.904l-3.736 3.638a2.123 2.123 0 0 0-.611 1.878l.882 5.14a.53.53 0 0 1-.771.56l-4.618-2.428a2.122 2.122 0 0 0-1.973 0L6.396 21.01a.53.53 0 0 1-.77-.56l.881-5.139a2.122 2.122 0 0 0-.611-1.879L2.16 9.795a.53.53 0 0 1 .294-.906l5.165-.755a2.122 2.122 0 0 0 1.597-1.16z\" />",
+ "play": "<polygon points=\"6 3 20 12 6 21 6 3\" />",
+ "pause": "<rect x=\"14\" y=\"4\" width=\"4\" height=\"16\" rx=\"1\" /><rect x=\"6\" y=\"4\" width=\"4\" height=\"16\" rx=\"1\" />",
+ "volume-2": "<path d=\"M11 4.702a.705.705 0 0 0-1.203-.498L6.413 7.587A1.4 1.4 0 0 1 5.416 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.416a1.4 1.4 0 0 1 .997.413l3.383 3.384A.705.705 0 0 0 11 19.298z\" /><path d=\"M16 9a5 5 0 0 1 0 6\" /><path d=\"M19.364 18.364a9 9 0 0 0 0-12.728\" />",
+ "volume-x": "<path d=\"M11 4.702a.705.705 0 0 0-1.203-.498L6.413 7.587A1.4 1.4 0 0 1 5.416 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.416a1.4 1.4 0 0 1 .997.413l3.383 3.384A.705.705 0 0 0 11 19.298z\" /><line x1=\"22\" x2=\"16\" y1=\"9\" y2=\"15\" /><line x1=\"16\" x2=\"22\" y1=\"9\" y2=\"15\" />",
+ "maximize": "<path d=\"M8 3H5a2 2 0 0 0-2 2v3\" /><path d=\"M21 8V5a2 2 0 0 0-2-2h-3\" /><path d=\"M3 16v3a2 2 0 0 0 2 2h3\" /><path d=\"M16 21h3a2 2 0 0 0 2-2v-3\" />",
+ "minimize": "<path d=\"M8 3v3a2 2 0 0 1-2 2H3\" /><path d=\"M21 8h-3a2 2 0 0 1-2-2V3\" /><path d=\"M3 16h3a2 2 0 0 1 2 2v3\" /><path d=\"M16 21v-3a2 2 0 0 1 2-2h3\" />",
+ "skip-back": "<polygon points=\"19 20 9 12 19 4 19 20\" /><line x1=\"5\" x2=\"5\" y1=\"19\" y2=\"5\" />",
+ "skip-forward": "<polygon points=\"5 4 15 12 5 20 5 4\" /><line x1=\"19\" x2=\"19\" y1=\"5\" y2=\"19\" />",
+ "list-plus": "<path d=\"M11 12H3\" /><path d=\"M16 6H3\" /><path d=\"M16 18H3\" /><path d=\"M18 9v6\" /><path d=\"M21 12h-6\" />",
+ "upload": "<path d=\"M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4\" /><polyline points=\"17 8 12 3 7 8\" /><line x1=\"12\" x2=\"12\" y1=\"3\" y2=\"15\" />",
+ "link": "<path d=\"M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71\" /><path d=\"M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71\" />",
+ "trash-2": "<path d=\"M3 6h18\" /><path d=\"M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6\" /><path d=\"M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2\" /><line x1=\"10\" x2=\"10\" y1=\"11\" y2=\"17\" /><line x1=\"14\" x2=\"14\" y1=\"11\" y2=\"17\" />",
+ "tv": "<rect width=\"20\" height=\"15\" x=\"2\" y=\"7\" rx=\"2\" ry=\"2\" /><polyline points=\"17 2 12 7 7 2\" />",
+ "loader-circle": "<path d=\"M21 12a9 9 0 1 1-6.219-8.56\" />",
+ "circle-alert": "<circle cx=\"12\" cy=\"12\" r=\"10\" /><line x1=\"12\" x2=\"12\" y1=\"8\" y2=\"12\" /><line x1=\"12\" x2=\"12.01\" y1=\"16\" y2=\"16\" />",
+ "layout-grid": "<rect width=\"7\" height=\"7\" x=\"3\" y=\"3\" rx=\"1\" /><rect width=\"7\" height=\"7\" x=\"14\" y=\"3\" rx=\"1\" /><rect width=\"7\" height=\"7\" x=\"14\" y=\"14\" rx=\"1\" /><rect width=\"7\" height=\"7\" x=\"3\" y=\"14\" rx=\"1\" />",
+ "refresh-cw": "<path d=\"M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8\" /><path d=\"M21 3v5h-5\" /><path d=\"M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16\" /><path d=\"M8 16H3v5\" />",
+ "folder": "<path d=\"M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z\" />"
+};
+
+{
+const { useState, useEffect, useMemo, useRef, useCallback } = React;
+const html = htm.bind(React.createElement);
+const Icone = ({ n, s = 20, cheio, className = '' }) => html`<svg width=${s} height=${s} viewBox="0 0 24 24" aria-hidden="true"
+  fill=${cheio ? 'currentColor' : 'none'} stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"
+  className=${'shrink-0 ' + className} dangerouslySetInnerHTML=${{ __html: ICONES[n] }} />`;
+
+const guardar = (k, v) => { try { localStorage.setItem('jp-' + k, JSON.stringify(v)); return true; } catch { return false; } };
+const pegar = (k, padrao) => { try { return JSON.parse(localStorage.getItem('jp-' + k)) ?? padrao; } catch { return padrao; } };
+const limpa = s => s.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
+const TODOS = '*', FAVORITOS = '★', PAGINA = 120;
+
+const EXEMPLO = {
+  id: 'exemplo', nome: 'Canais abertos', origem: '',
+  canais: [
+    ['Teste: barras', 'Demonstração', 'demo:barras.m3u8'],
+    ['Teste: movimento', 'Demonstração', 'demo:relogio.m3u8'],
+    ['Teste: cores', 'Demonstração', 'demo:cores.m3u8'],
+  ].map(([nome, grupo, url]) => ({ nome, grupo, url, logo: '' })).concat(window.CANAIS),
+};
+
+// A prévia do Claude bloqueia endereços de fora; este aviso do navegador permite explicar isso a quem usa.
+let bloqueado = false;
+document.addEventListener('securitypolicyviolation', e => { if (/^(connect|media)-src/.test(e.effectiveDirective)) bloqueado = true; });
+const AVISO_PREVIA = 'Esta prévia dentro do Claude não pode acessar endereços de fora.';
+
+// Entrega ao hls.js os sinais de teste que ficam em demo.js.
+class CarregadorDemo {
+  constructor() { this.stats = { aborted: false, loaded: 0, total: 0, retry: 0, chunkCount: 0, bwEstimate: 0, loading: { start: 0, first: 0, end: 0 }, parsing: { start: 0, end: 0 }, buffering: { start: 0, first: 0, end: 0 } }; }
+  load(ctx, cfg, cb) {
+    this.context = ctx;
+    const t = performance.now(), nome = ctx.url.split(/[:/]/).pop(), d = window.DEMO[nome];
+    this.timer = setTimeout(() => {
+      if (!d) return cb.onError({ code: 404, text: 'não encontrado' }, ctx, null, this.stats);
+      const data = ctx.responseType === 'arraybuffer' ? Uint8Array.from(atob(d), c => c.charCodeAt(0)).buffer : d;
+      const n = data.byteLength || data.length;
+      Object.assign(this.stats, { loaded: n, total: n, loading: { start: t, first: t + 1, end: performance.now() + 1 } });
+      cb.onSuccess({ url: ctx.url, data, code: 200 }, this.stats, ctx, null);
+    }, 0);
+  }
+  abort() { clearTimeout(this.timer); }
+  destroy() { this.abort(); }
+}
+
+const botao = 'inline-flex items-center justify-center gap-2 min-h-[44px] rounded-lg px-4 font-semibold transition-colors disabled:opacity-50';
+const redondo = 'grid place-items-center w-11 h-11 rounded-full text-texto hover:bg-white/15';
+
+function Logo({ c }) {
+  const [falhou, setFalhou] = useState(false);
+  useEffect(() => setFalhou(false), [c.logo]);
+  if (c.logo && !falhou) return html`<span className="grid place-items-center w-full aspect-video bg-papel rounded-lg p-3">
+    <img src=${c.logo} alt="" loading="lazy" onError=${() => setFalhou(true)} className="max-w-full max-h-full min-h-0 object-contain" /></span>`;
+  const cores = ['#ffb39e', '#f6d06f', '#8fd6c8', '#a9cdf2', '#dcbcf0', '#c5dc8a', '#f2b8c9', '#e5d3b3'];
+  let h = 0; for (const x of c.nome) h = (h * 31 + x.charCodeAt(0)) >>> 0;
+  const partes = c.nome.replace(/^Teste: /, '').split(/[\s\-_.]+/).filter(Boolean);
+  const sigla = (partes.length > 1 ? partes.slice(0, 3).map(p => p[0]).join('') : (partes[0] || '?').slice(0, 3)).toUpperCase();
+  return html`<span aria-hidden="true" style=${{ background: cores[h % cores.length] }}
+    className="grid place-items-center w-full aspect-video rounded-lg text-fundo text-2xl font-bold">${sigla}</span>`;
+}
+
+function Player({ canal, favorito, aoFavoritar, aoTrocar, aoFechar }) {
+  const video = useRef(), caixa = useRef(), timer = useRef();
+  const [estado, setEstado] = useState('carregando'); // carregando | tocando | pausado | erro
+  const [erro, setErro] = useState('');
+  const [volume, setVolume] = useState(() => pegar('volume', 0.8));
+  const [mudo, setMudo] = useState(false);
+  const [cheia, setCheia] = useState(false);
+  const [controles, setControles] = useState(true);
+  const [tentativa, setTentativa] = useState(0);
+
+  useEffect(() => {
+    const v = video.current, { url } = canal;
+    let hls, vivo = true;
+    setEstado('carregando'); setErro(''); bloqueado = false;
+    const falhar = msg => { if (vivo) { setErro(msg); setEstado('erro'); hls?.destroy(); hls = null; } };
+    const explicar = status => bloqueado ? AVISO_PREVIA + ' Use os sinais de teste aqui; os outros canais tocam na versão para hospedar.'
+      : location.protocol === 'https:' && url.startsWith('http:') ? 'Este canal usa endereço http, sem segurança, e o navegador o bloqueia em páginas https.'
+      : status ? `O servidor do canal recusou o acesso (erro ${status}).`
+      : 'O canal não respondeu, ou o servidor dele não permite tocar em outros sites.';
+    const tocar = () => v.play().catch(e => {
+      // Navegadores podem impedir o início com som: toca sem som e a pessoa liga depois.
+      if (e.name === 'NotAllowedError' && !v.muted) { v.muted = true; setMudo(true); v.play().catch(() => vivo && setEstado('pausado')); }
+    });
+    const demo = url.startsWith('demo:'), direto = /\.(mp4|webm|m4v|mov)(\?|$)/i.test(url);
+    v.loop = demo;
+    if (!direto && Hls.isSupported()) {
+      let recuperou = false;
+      hls = new Hls({ ...(demo ? { loader: CarregadorDemo } : {}), manifestLoadingMaxRetry: 1, levelLoadingMaxRetry: 2 });
+      hls.on(Hls.Events.MANIFEST_PARSED, tocar);
+      hls.on(Hls.Events.ERROR, (_, d) => {
+        if (!d.fatal) return;
+        if (d.type === Hls.ErrorTypes.MEDIA_ERROR && !recuperou) { recuperou = true; hls.recoverMediaError(); return; }
+        // O aviso de bloqueio do navegador pode chegar logo depois do erro.
+        setTimeout(() => falhar(d.type === Hls.ErrorTypes.NETWORK_ERROR ? explicar(d.response?.code)
+          : 'O formato deste canal não é aceito pelo navegador.'), 50);
+      });
+      hls.loadSource(url); hls.attachMedia(v);
+    } else if (direto || v.canPlayType('application/vnd.apple.mpegurl')) {
+      v.src = url; tocar();
+      v.onerror = () => setTimeout(() => falhar(demo ? 'Os sinais de teste não funcionam neste navegador.' : explicar()), 50);
+    } else falhar('Este navegador não toca transmissões HLS. Tente o Chrome, Edge ou Firefox.');
+    return () => { vivo = false; v.onerror = null; hls?.destroy(); v.removeAttribute('src'); v.load(); };
+  }, [canal.url, tentativa]);
+
+  useEffect(() => { video.current.volume = volume; guardar('volume', volume); }, [volume]);
+  useEffect(() => { video.current.muted = mudo; }, [mudo]);
+  useEffect(() => {
+    const f = () => setCheia(!!(document.fullscreenElement || document.webkitFullscreenElement));
+    document.addEventListener('fullscreenchange', f);
+    return () => { document.removeEventListener('fullscreenchange', f); clearTimeout(timer.current); };
+  }, []);
+
+  const mostrar = () => { setControles(true); clearTimeout(timer.current); timer.current = setTimeout(() => setControles(false), 3500); };
+  useEffect(mostrar, [canal.url]);
+  const alternar = () => { const v = video.current; v.paused ? v.play().catch(() => {}) : v.pause(); };
+  const telaCheia = () => {
+    const c = caixa.current, v = video.current;
+    if (document.fullscreenElement) document.exitFullscreen();
+    else if (c.requestFullscreen) c.requestFullscreen().then(() => screen.orientation?.lock?.('landscape')).catch(() => {});
+    else v.webkitEnterFullscreen?.();
+  };
+
+  useEffect(() => {
+    const t = e => {
+      if (e.target.closest('input,textarea,dialog,button,a') || e.ctrlKey || e.metaKey || e.altKey) return;
+      const acao = { ' ': alternar, k: alternar, f: telaCheia, m: () => setMudo(x => !x), ArrowRight: () => aoTrocar(1), ArrowLeft: () => aoTrocar(-1) }[e.key];
+      if (acao) { e.preventDefault(); acao(); mostrar(); }
+    };
+    addEventListener('keydown', t); return () => removeEventListener('keydown', t);
+  }, [aoTrocar]);
+
+  const visivel = controles || estado !== 'tocando';
+  return html`<section aria-label="Player" className="bg-black sm:rounded-xl overflow-hidden">
+    <div ref=${caixa} onPointerMove=${mostrar} onPointerDown=${mostrar} onFocus=${mostrar}
+      className=${'relative bg-black w-full ' + (cheia ? 'h-full' : 'aspect-video max-h-[62vh]')}>
+      <video ref=${video} playsInline className="absolute inset-0 w-full h-full"
+        onPlaying=${() => setEstado('tocando')} onPause=${() => setEstado(s => s === 'erro' ? s : 'pausado')}
+        onWaiting=${() => setEstado('carregando')} onClick=${() => visivel && matchMedia('(hover:hover)').matches && alternar()} onDoubleClick=${telaCheia} />
+      ${estado === 'carregando' && html`<div role="status" className="absolute inset-0 grid place-items-center pointer-events-none">
+        <span className="flex flex-col items-center gap-2"><${Icone} n="loader-circle" s=${44} className="animate-spin text-coral" /><span>Carregando canal</span></span></div>`}
+      ${estado === 'erro' && html`<div role="alert" className="absolute inset-x-0 top-14 bottom-14 flex flex-col items-center justify-center gap-3 px-6 text-center">
+        <p className="m-0 max-w-md text-[15px]">${erro}</p>
+        <button id="tentar" onClick=${() => setTentativa(t => t + 1)} className=${botao + ' bg-coral text-fundo'}><${Icone} n="refresh-cw" />Tentar de novo</button></div>`}
+      <div className=${'absolute inset-x-0 top-0 flex items-center gap-2 p-2 pl-4 bg-gradient-to-b from-black/80 to-transparent transition-opacity ' + (visivel ? '' : 'opacity-0 pointer-events-none')}>
+        <p className="m-0 flex-1 min-w-0 truncate font-semibold text-lg">${canal.nome}</p>
+        <button onClick=${aoFavoritar} aria-pressed=${favorito} aria-label="Favoritar canal" className=${redondo + (favorito ? ' !text-coral' : '')}><${Icone} n="star" cheio=${favorito} /></button>
+        <button onClick=${aoFechar} aria-label="Fechar player" className=${redondo}><${Icone} n="x" s=${22} /></button>
+      </div>
+      <div className=${'absolute inset-x-0 bottom-0 flex items-center gap-1 p-2 bg-gradient-to-t from-black/80 to-transparent transition-opacity ' + (visivel ? '' : 'opacity-0 pointer-events-none')}>
+        <button onClick=${() => aoTrocar(-1)} aria-label="Canal anterior" className=${redondo}><${Icone} n="skip-back" /></button>
+        <button onClick=${alternar} aria-label=${estado === 'pausado' ? 'Reproduzir' : 'Pausar'} className=${redondo}><${Icone} n=${estado === 'pausado' ? 'play' : 'pause'} s=${26} cheio /></button>
+        <button onClick=${() => aoTrocar(1)} aria-label="Próximo canal" className=${redondo}><${Icone} n="skip-forward" /></button>
+        <span className="flex-1" />
+        <button onClick=${() => setMudo(m => !m)} aria-label=${mudo ? 'Ligar o som' : 'Desligar o som'} className=${redondo}><${Icone} n=${mudo || !volume ? 'volume-x' : 'volume-2'} s=${22} /></button>
+        <input id="volume" type="range" min="0" max="1" step="0.05" aria-label="Volume" value=${mudo ? 0 : volume} className="w-20 sm:w-28 h-11"
+          onChange=${e => { setVolume(+e.target.value); setMudo(+e.target.value === 0); }} />
+        <button onClick=${telaCheia} aria-label=${cheia ? 'Sair da tela cheia' : 'Tela cheia'} className=${redondo}><${Icone} n=${cheia ? 'minimize' : 'maximize'} s=${22} /></button>
+      </div>
+    </div>
+  </section>`;
+}
+
+function Listas({ listas, ativa, aoUsar, aoAdicionar, aoApagar, aoFechar }) {
+  const ref = useRef(), arquivo = useRef();
+  const [url, setUrl] = useState(''), [msg, setMsg] = useState(''), [ocupado, setOcupado] = useState(false), [solta, setSolta] = useState(false);
+  useEffect(() => { ref.current.showModal(); }, []);
+  const receber = (texto, nome, origem) => {
+    const canais = lerM3U(texto, origem);
+    if (!canais.length) { setMsg('Não encontrei canais nessa lista. Confira se é um arquivo M3U.'); return; }
+    const aviso = aoAdicionar({ id: String(Date.now()), nome, origem: origem || '', canais });
+    if (aviso) setMsg(aviso); else ref.current.close();
+  };
+  const baixar = async e => {
+    e.preventDefault();
+    let u; try { u = new URL(url.trim()); if (!/^https?:$/.test(u.protocol)) throw 0; } catch { setMsg('Cole um endereço completo, começando com https:// ou http://'); return; }
+    setOcupado(true); setMsg(''); bloqueado = false;
+    try {
+      const r = await fetch(u.href);
+      if (!r.ok) throw new Error(`O servidor recusou o endereço (erro ${r.status}).`);
+      receber(await r.text(), u.hostname, u.href);
+    } catch (e) {
+      await new Promise(r => setTimeout(r, 50));
+      setMsg(bloqueado ? AVISO_PREVIA + ' Baixe a lista e envie o arquivo aqui embaixo.'
+        : e instanceof TypeError ? 'O servidor da lista não permite que sites a leiam. Baixe a lista e envie o arquivo aqui embaixo.' : e.message);
+    }
+    setOcupado(false);
+  };
+  const ler = async f => { if (f) receber(await f.text(), f.name.replace(/\.m3u8?$/i, '')); };
+  return html`<dialog ref=${ref} onClose=${aoFechar} aria-labelledby="t-listas"
+    className="m-auto w-[min(560px,calc(100vw-24px))] max-h-[92dvh] overflow-y-auto rounded-2xl bg-painel text-texto p-5 sm:p-7 backdrop:bg-black/70 border-0">
+    <div className="flex items-center justify-between"><h2 id="t-listas" className="m-0 text-2xl font-bold">Suas listas</h2>
+      <button onClick=${() => ref.current.close()} aria-label="Fechar" className=${redondo + ' -mr-2'}><${Icone} n="x" s=${22} /></button></div>
+    <form onSubmit=${baixar} className="mt-4">
+      <label htmlFor="url-lista" className="block font-semibold mb-2">Endereço da lista M3U</label>
+      <div className="flex flex-col sm:flex-row gap-2">
+        <input id="url-lista" value=${url} onChange=${e => setUrl(e.target.value)} inputMode="url" autoComplete="off" autoCapitalize="off" placeholder="https://exemplo.com/lista.m3u"
+          className="shrink-0 sm:shrink sm:flex-1 min-w-0 h-12 rounded-lg bg-fundo border border-linha px-4 text-base text-texto placeholder:text-fraco" />
+        <button disabled=${ocupado} className=${botao + ' h-12 bg-coral text-fundo hover:bg-[#ff9378]'}>${ocupado ? 'Abrindo…' : 'Abrir lista'}</button></div>
+    </form>
+    <button onClick=${() => arquivo.current.click()} onDragOver=${e => { e.preventDefault(); setSolta(true); }} onDragLeave=${() => setSolta(false)}
+      onDrop=${e => { e.preventDefault(); setSolta(false); ler(e.dataTransfer.files[0]); }}
+      className=${'mt-4 w-full flex items-center gap-4 text-left rounded-xl border border-dashed p-4 hover:bg-alto ' + (solta ? 'border-coral bg-alto' : 'border-[#6d6d75]')}>
+      <${Icone} n="upload" s=${26} className="text-coral" /><span><b className="block">Enviar arquivo .m3u</b><span className="text-fraco text-[15px]">Toque para escolher ou arraste até aqui</span></span></button>
+    <input id="arquivo-lista" ref=${arquivo} type="file" accept=".m3u,.m3u8,audio/x-mpegurl,application/x-mpegurl,application/vnd.apple.mpegurl,text/plain,*/*" hidden
+      onChange=${e => { ler(e.target.files[0]); e.target.value = ''; }} />
+    ${msg && html`<p role="alert" className="flex gap-2 mt-4 mb-0 rounded-lg bg-[#4a2319] text-[#ffe0d6] p-3 text-[15px]"><${Icone} n="circle-alert" />${msg}</p>`}
+    <ul className="list-none p-0 mt-5 mb-0 border-t border-linha">${listas.map(l => html`<li key=${l.id} className="flex items-center gap-1 border-b border-linha py-1">
+      <button onClick=${() => { aoUsar(l.id); ref.current.close(); }} className="flex-1 min-w-0 flex items-center gap-3 min-h-[52px] text-left rounded-lg px-2 hover:bg-alto">
+        <${Icone} n="tv" className=${l.id === ativa ? 'text-coral' : 'text-fraco'} /><span className="min-w-0"><b className="block truncate">${l.nome}</b>
+        <span className="text-fraco text-sm">${l.canais.length} canais${l.id === ativa ? ', em uso' : ''}</span></span></button>
+      ${l.id !== 'exemplo' && html`<button onClick=${() => aoApagar(l.id)} aria-label=${'Apagar ' + l.nome} className=${redondo}><${Icone} n="trash-2" /></button>`}</li>`)}</ul>
+    <p className="text-fraco text-sm mt-4 mb-0">As listas ficam só neste navegador. Use apenas listas que você tem direito de assistir.</p>
+  </dialog>`;
+}
+
+function App() {
+  const [listas, setListas] = useState(() => [EXEMPLO, ...pegar('listas', [])]);
+  const [ativa, setAtiva] = useState(() => pegar('ativa', 'exemplo'));
+  const [favs, setFavs] = useState(() => pegar('favoritos', []));
+  const [grupo, setGrupo] = useState(TODOS), [busca, setBusca] = useState(''), [canal, setCanal] = useState(null);
+  const [menu, setMenu] = useState(false), [modal, setModal] = useState(false), [limite, setLimite] = useState(PAGINA);
+  const topo = useRef();
+  const lista = listas.find(l => l.id === ativa) || EXEMPLO;
+  const favSet = useMemo(() => new Set(favs), [favs]);
+
+  const grupos = useMemo(() => { const m = new Map(); lista.canais.forEach(c => m.set(c.grupo, (m.get(c.grupo) || 0) + 1)); return [...m]; }, [lista]);
+  const indice = useMemo(() => lista.canais.map(c => limpa(c.nome + ' ' + c.grupo)), [lista]);
+  const visiveis = useMemo(() => { const t = limpa(busca.trim());
+    return lista.canais.filter((c, i) => (grupo === TODOS || (grupo === FAVORITOS ? favSet.has(c.url) : c.grupo === grupo)) && indice[i].includes(t)); }, [lista, indice, grupo, busca, favSet]);
+  useEffect(() => setLimite(PAGINA), [lista, grupo, busca]);
+  useEffect(() => { if (!menu) return; const f = e => e.key === 'Escape' && setMenu(false); addEventListener('keydown', f); return () => removeEventListener('keydown', f); }, [menu]);
+
+  const usar = id => { setAtiva(id); guardar('ativa', id); setGrupo(TODOS); setBusca(''); setCanal(null); };
+  const adicionar = l => {
+    const novas = [...listas, l]; setListas(novas); usar(l.id);
+    return guardar('listas', novas.slice(1)) ? '' : 'Lista aberta, mas ela é grande demais para ficar salva neste navegador. Será preciso enviá-la de novo na próxima vez.';
+  };
+  const apagar = id => { const novas = listas.filter(l => l.id !== id); setListas(novas); guardar('listas', novas.slice(1)); if (id === ativa) usar('exemplo'); };
+  const favoritar = c => setFavs(f => { const n = f.includes(c.url) ? f.filter(u => u !== c.url) : [...f, c.url]; guardar('favoritos', n); return n; });
+  const abrir = c => { setCanal(c); topo.current?.scrollTo({ top: 0, behavior: 'smooth' }); };
+  const trocar = useCallback(p => setCanal(c => { const v = visiveis.length ? visiveis : lista.canais, i = v.indexOf(c); return v[i < 0 ? 0 : (i + p + v.length) % v.length]; }), [visiveis, lista]);
+
+  const item = (id, nome, n, icone) => html`<li key=${id}><button onClick=${() => { setGrupo(id); setMenu(false); }} aria-current=${grupo === id ? 'true' : undefined}
+    className=${'w-full flex items-center gap-3 min-h-[44px] px-3 rounded-lg text-left ' + (grupo === id ? 'bg-coral text-fundo font-semibold' : 'hover:bg-alto')}>
+    <${Icone} n=${icone} /><span className="flex-1 min-w-0 truncate">${nome}</span><span className=${'text-sm tabular-nums ' + (grupo === id ? '' : 'text-fraco')}>${n}</span></button></li>`;
+  const titulo = grupo === TODOS ? 'Todos os canais' : grupo === FAVORITOS ? 'Favoritos' : grupo;
+
+  return html`<div className="flex h-[100dvh] bg-fundo text-texto text-base">
+    ${menu && html`<div onClick=${() => setMenu(false)} className="fixed inset-0 z-20 bg-black/60 md:hidden" />`}
+    <nav id="menu" aria-label="Categorias" className=${'fixed md:static inset-y-0 left-0 z-30 w-[270px] shrink-0 flex flex-col bg-painel transition-transform md:visible md:translate-x-0 ' + (menu ? '' : 'invisible -translate-x-full')}>
+      <div className="flex items-center justify-between h-16 pl-5 pr-2"><p className="m-0 flex items-center gap-2.5 text-xl font-bold"><${Icone} n="tv" s=${24} className="text-coral" />Janela Player</p>
+        <button onClick=${() => setMenu(false)} aria-label="Fechar menu" className=${redondo + ' md:hidden'}><${Icone} n="x" s=${22} /></button></div>
+      <ul className="flex-1 min-h-0 overflow-y-auto list-none m-0 px-2 py-1 flex flex-col gap-0.5">
+        ${item(TODOS, 'Todos os canais', lista.canais.length, 'layout-grid')}
+        ${item(FAVORITOS, 'Favoritos', lista.canais.filter(c => favSet.has(c.url)).length, 'star')}
+        <li className="px-3 pt-4 pb-1 text-sm text-fraco">Categorias</li>
+        ${grupos.map(([g, n]) => item(g, g, n, 'folder'))}</ul>
+      <div className="p-3 border-t border-linha"><p className="m-0 mb-2 px-1 text-sm text-fraco truncate">Lista: ${lista.nome}</p>
+        <button id="abrir-listas" onClick=${() => { setMenu(false); setModal(true); }} className=${botao + ' w-full bg-alto hover:bg-linha'}><${Icone} n="list-plus" />Trocar ou adicionar</button></div>
+    </nav>
+    <div ref=${topo} className="flex-1 min-w-0 overflow-y-auto">
+      <header className="sticky top-0 z-10 flex items-center gap-2 h-16 px-3 sm:px-6 bg-fundo">
+        <button onClick=${() => setMenu(true)} aria-label="Abrir menu" aria-expanded=${menu} className=${redondo + ' md:hidden -ml-1'}><${Icone} n="menu" s=${24} /></button>
+        <label className="flex-1 min-w-0 flex items-center gap-3 h-11 rounded-lg bg-painel px-4 focus-within:outline focus-within:outline-2 focus-within:outline-coral"><${Icone} n="search" className="text-fraco" />
+          <input id="busca" type="search" value=${busca} onChange=${e => setBusca(e.target.value)} placeholder="Buscar canal" aria-label="Buscar canal" className="w-full min-w-0 bg-transparent border-0 text-base text-texto placeholder:text-fraco !outline-none" /></label>
+        <button onClick=${() => setModal(true)} aria-label="Adicionar lista" className=${botao + ' bg-coral text-fundo hover:bg-[#ff9378] px-3 sm:px-4'}><${Icone} n="list-plus" /><span className="hidden sm:inline">Adicionar lista</span></button>
+      </header>
+      <main className="sm:px-6 pb-10">
+        ${canal && html`<${Player} canal=${canal} favorito=${favSet.has(canal.url)} aoFavoritar=${() => favoritar(canal)} aoTrocar=${trocar} aoFechar=${() => setCanal(null)} />`}
+        <div className="flex items-baseline justify-between gap-3 px-4 sm:px-0 pt-5 pb-3"><h1 className="m-0 text-2xl font-bold truncate">${titulo}</h1>
+          <span className="shrink-0 text-fraco text-[15px]">${visiveis.length} ${visiveis.length === 1 ? 'canal' : 'canais'}</span></div>
+        ${visiveis.length ? html`<ul className="list-none m-0 px-4 sm:px-0 grid grid-cols-2 sm:grid-cols-[repeat(auto-fill,minmax(168px,1fr))] gap-3">
+          ${visiveis.slice(0, limite).map((c, i) => html`<li key=${c.url + i} className=${'relative min-w-0 rounded-xl bg-painel hover:bg-alto ' + (canal === c ? 'ring-2 ring-coral' : '')}>
+            <button onClick=${() => abrir(c)} className="block w-full text-left p-2 rounded-xl"><${Logo} c=${c} />
+              <span className="block pl-1 pr-9 pt-2 font-semibold leading-snug truncate">${c.nome}</span><span className="block pl-1 pr-9 pb-1 text-sm text-fraco truncate">${c.grupo}</span></button>
+            <button onClick=${() => favoritar(c)} aria-pressed=${favSet.has(c.url)} aria-label=${'Favoritar ' + c.nome}
+              className=${'absolute right-0 bottom-1 grid place-items-center w-11 h-11 rounded-full ' + (favSet.has(c.url) ? 'text-coral' : 'text-fraco hover:text-texto')}><${Icone} n="star" cheio=${favSet.has(c.url)} /></button></li>`)}</ul>`
+        : html`<p className="px-4 sm:px-0 text-fraco">${grupo === FAVORITOS && !busca ? 'Nenhum favorito nesta lista. Toque na estrela de um canal para guardá-lo aqui.' : 'Nenhum canal encontrado. Tente outro nome ou outra categoria.'}</p>`}
+        ${visiveis.length > limite && html`<div className="text-center pt-6"><button onClick=${() => setLimite(l => l + PAGINA)} className=${botao + ' bg-alto hover:bg-linha'}>Mostrar mais canais</button></div>`}
+      </main>
+    </div>
+    ${modal && html`<${Listas} listas=${listas} ativa=${lista.id} aoUsar=${usar} aoAdicionar=${adicionar} aoApagar=${apagar} aoFechar=${() => setModal(false)} />`}
+  </div>`;
+}
+ReactDOM.createRoot(document.getElementById('app')).render(html`<${App} />`);
+}

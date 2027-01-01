@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="pt-BR" class="dark">
+<head>
+<meta charset="utf-8">
+<title>Janela Player</title>
+<meta name="claude:search" content="Player de IPTV em página, no estilo aplicativo, para listas M3U do próprio usuário. A pessoa cola o endereço ou envia um arquivo .m3u, navega por categorias, busca canais, marca favoritos e assiste com controles próprios. Visual escuro com grade de logotipos, menu lateral e sinais de teste incluídos.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#141416">
+<meta name="referrer" content="no-referrer">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icone-192.png">
+<link rel="apple-touch-icon" href="icone-192.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;700&display=swap">
+<script src="https://cdn.tailwindcss.com/3.4.16"></script>
+<script>
+tailwind.config={theme:{extend:{
+ colors:{fundo:'#141416',painel:'#1e1e21',alto:'#2b2b2f',linha:'#3a3a40',texto:'#f5f4f1',fraco:'#b3b1ab',coral:'#ff7a59',papel:'#efede6'},
+ fontFamily:{sans:['Figtree','system-ui','sans-serif']}}}}
+</script>
+<style>
+body{margin:0;background:#141416;color:#f5f4f1;color-scheme:dark;font-family:Figtree,system-ui,sans-serif}
+:focus-visible{outline:2px solid #ff7a59;outline-offset:2px}
+input[type=range]{accent-color:#ff7a59}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="app"><p style="padding:24px">Abrindo o Janela Player…</p></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.3.1/umd/react.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.3.1/umd/react-dom.production.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/htm@3.1.1/dist/htm.umd.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/hls.js/1.5.17/hls.min.js"></script>
+<script src="demo.js"></script>
+<script src="canais.js"></script>
+<script src="m3u.js"></script>
+<script src="app.js"></script>
+<script>if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{})</script>
+</body>
+</html>
