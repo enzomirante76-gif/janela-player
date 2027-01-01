@@ -103,7 +103,7 @@ function Logo({ c, forma = 'aspect-square rounded-xl', sigla: tam = 'text-3xl' }
   const [falhou, setFalhou] = useState(false);
   useEffect(() => setFalhou(false), [c.logo]);
   if (c.filme) return html`<span className=${'relative block w-full overflow-hidden bg-alto ' + forma}>
-    ${!falhou && html`<img src=${c.poster || c.logo} alt="" loading="lazy" onError=${() => setFalhou(true)} className="w-full h-full object-cover" />`}
+    ${!falhou && html`<img src=${window.CAPAS?.[c.poster] || c.poster || c.logo} alt="" loading="lazy" onError=${() => setFalhou(true)} className="w-full h-full object-cover" />`}
     <span aria-hidden="true" className="absolute inset-x-0 bottom-0 px-2.5 pb-2.5 pt-14 bg-gradient-to-t from-black/90 to-transparent text-white text-[17px] font-bold leading-tight [text-wrap:balance]">${c.nome}</span></span>`;
   if (c.logo && !falhou) return html`<span className=${'grid place-items-center w-full p-[14%] ' + (c.claro ? 'bg-[#33333a] ' : 'bg-papel ') + forma}>
     <img src=${c.logo} alt="" loading="lazy" onError=${() => setFalhou(true)} className="max-w-full max-h-full min-h-0 object-contain" /></span>`;

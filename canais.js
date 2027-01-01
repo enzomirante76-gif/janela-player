@@ -1,6 +1,6 @@
 // Canais abertos: sites oficiais das emissoras, iptv-org/iptv e Free-TV/IPTV.
 window.CANAIS = [
-{"nome": "TV Brasil", "grupo": "TV pública e educativa", "url": "https://tvbrasil-stream.ebc.com.br/index.m3u8", "logo": "https://upload.wikimedia.org/wikipedia/commons/thumb/9/91/TvBrasil2023.png/960px-TvBrasil2023.png"},
+{"nome": "TV Brasil", "grupo": "TV pública e educativa", "url": "https://tvbrasil-stream.ebc.com.br/index.m3u8", "logo": "https://upload.wikimedia.org/wikipedia/commons/thumb/9/91/TvBrasil2023.png/960px-TvBrasil2023.png", "claro": true},
 {"nome": "Canal Gov", "grupo": "TV pública e educativa", "url": "https://canalgov-stream.ebc.com.br/index.m3u8", "logo": "https://i.imgur.com/rHPY0Yv.png"},
 {"nome": "Canal Educação", "grupo": "TV pública e educativa", "url": "https://canaleducacao-stream.ebc.com.br/index.m3u8", "logo": "https://i.imgur.com/OOB7nrS.png", "claro": true},
 {"nome": "TV Câmara", "grupo": "TV pública e educativa", "url": "https://stream3.camara.gov.br/tv1/manifest.m3u8", "logo": "https://i.imgur.com/Sdou1Ab.png"},
