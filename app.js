@@ -296,7 +296,7 @@ function App() {
     <${Icone} n=${icone} /><span className="flex-1 min-w-0 truncate">${nome}</span><span className=${'text-sm tabular-nums ' + (grupo === id ? '' : 'text-fraco')}>${n}</span></button></li>`;
   const servVis = window.SERVICOS.filter(s => limpa(s.nome + ' ' + s.desc).includes(limpa(busca.trim())));
   const n = servicos ? servVis.length : visiveis.length;
-  const titulo = servicos ? 'Serviços grátis' : grupo === TODOS ? (filmes ? 'Filmes em domínio público' : 'Todos os canais') : grupo === FAVORITOS ? 'Favoritos' : grupo;
+  const titulo = servicos ? 'Serviços grátis' : grupo === TODOS ? (filmes ? 'Todos os filmes' : 'Todos os canais') : grupo === FAVORITOS ? 'Favoritos' : grupo;
 
   return html`<div className="flex h-[100dvh] bg-fundo text-texto text-base">
     ${menu && html`<div onClick=${() => setMenu(false)} className="fixed inset-0 z-20 bg-black/60 md:hidden" />`}
@@ -332,7 +332,7 @@ function App() {
         ${servicos ? !n && html`<p className="px-4 sm:px-0 text-fraco">Nenhum serviço com esse nome.</p>` : visiveis.length ? html`<ul className="list-none m-0 px-4 sm:px-0 grid grid-cols-2 sm:grid-cols-[repeat(auto-fill,minmax(168px,1fr))] gap-3">
           ${visiveis.slice(0, limite).map((c, i) => html`<li key=${c.url + i} className=${'relative min-w-0 rounded-xl bg-painel hover:bg-alto ' + (canal === c ? 'ring-2 ring-coral' : '')}>
             <button onClick=${() => abrir(c)} className="block w-full text-left p-2 rounded-xl"><${Logo} c=${c} />
-              <span className="block pl-1 pr-9 pt-2 font-semibold leading-snug truncate">${c.nome}</span><span className="block pl-1 pr-9 pb-1 text-sm text-fraco truncate">${c.info || c.grupo}</span></button>
+              <span className="block pl-1 pr-9 pt-2 font-semibold leading-snug truncate">${c.nome}</span><span className=${'block pl-1 pr-9 pb-1 text-sm text-fraco ' + (c.info ? 'min-h-[44px]' : 'truncate')}>${c.info || c.grupo}</span></button>
             <button onClick=${() => favoritar(c)} aria-pressed=${favSet.has(c.url)} aria-label=${'Favoritar ' + c.nome}
               className=${'absolute right-0 bottom-1 grid place-items-center w-11 h-11 rounded-full ' + (favSet.has(c.url) ? 'text-coral' : 'text-fraco hover:text-texto')}><${Icone} n="star" cheio=${favSet.has(c.url)} /></button></li>`)}</ul>`
         : html`<p className="px-4 sm:px-0 text-fraco">${grupo === FAVORITOS && !busca ? (filmes ? 'Nenhum filme favorito. Toque na estrela de um filme para guardá-lo aqui.' : 'Nenhum favorito nesta lista. Toque na estrela de um canal para guardá-lo aqui.') : 'Nada encontrado. Tente outro nome ou outra categoria.'}</p>`}
