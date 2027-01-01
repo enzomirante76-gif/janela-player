@@ -9,3 +9,9 @@ hospedagem com https (GitHub Pages, Netlify etc.) e abra o endereço. No celular
 - Alguns canais não tocam em nenhum player web: endereços `http://` e servidores que não liberam outros sites (CORS).
 - Transmissões `.ts` diretas (MPEG-TS) não são aceitas; use `.m3u8` ou `.mp4`.
 - As listas ficam no navegador de cada pessoa.
+
+## Programação
+
+`guia.json` traz os horários de cerca de 30 canais. No repositório, a ação "Atualizar programação" refaz o arquivo duas
+vezes por dia com `ferramentas/guia.py`, a partir do [EPG-Scrapper-BR](https://github.com/marcoshimselfxd/EPG-Scrapper-BR)
+e da grade oficial da DW. Se hospedar em outro endereço, troque a constante `GUIA` em `app.js`.

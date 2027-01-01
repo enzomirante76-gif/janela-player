@@ -1,5 +1,6 @@
 // Ícones Lucide (licença ISC)
 const ICONES = {
+ "calendar-clock": "<path d=\"M21 7.5V6a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h3.5\" /><path d=\"M16 2v4\" /><path d=\"M8 2v4\" /><path d=\"M3 10h5\" /><path d=\"M17.5 17.5 16 16.3V14\" /><circle cx=\"16\" cy=\"16\" r=\"6\" />",
  "film": "<rect width=\"18\" height=\"18\" x=\"3\" y=\"3\" rx=\"2\" /><path d=\"M7 3v18\" /><path d=\"M3 7.5h4\" /><path d=\"M3 12h18\" /><path d=\"M3 16.5h4\" /><path d=\"M17 3v18\" /><path d=\"M17 7.5h4\" /><path d=\"M17 16.5h4\" />",
  "gift": "<rect x=\"3\" y=\"8\" width=\"18\" height=\"4\" rx=\"1\" /><path d=\"M12 8v13\" /><path d=\"M19 12v7a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-7\" /><path d=\"M7.5 8a2.5 2.5 0 0 1 0-5A4.8 8 0 0 1 12 8a4.8 8 0 0 1 4.5-5 2.5 2.5 0 0 1 0 5\" />",
  "external-link": "<path d=\"M15 3h6v6\" /><path d=\"M10 14 21 3\" /><path d=\"M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6\" />",
@@ -52,6 +53,15 @@ const EXEMPLO = {
 const CINEMA = { id: 'cinema', nome: 'Filmes em domínio público', canais: window.FILMES.map(f => ({ ...f, filme: true })) };
 const tempo = s => { s = Math.floor(s || 0); const h = Math.floor(s / 3600), m = Math.floor(s / 60) % 60, x = String(s % 60).padStart(2, '0'); return h ? `${h}:${String(m).padStart(2, '0')}:${x}` : `${m}:${x}`; };
 
+// Programação: guia.json é refeito duas vezes por dia no GitHub (veja ferramentas/guia.py).
+const GUIA = ['https://raw.githubusercontent.com/enzomirante76-gif/janela-player/main/guia.json', 'guia.json'];
+async function baixarGuia() {
+  for (const u of GUIA) try { const r = await fetch(u); if (r.ok) return (await r.json()).canais || {}; } catch {}
+  return {};
+}
+const hora = m => new Date(m * 60000).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+const dia = m => new Date(m * 60000).toLocaleDateString('pt-BR', { weekday: 'long' });
+
 // A prévia do Claude bloqueia endereços de fora; este aviso do navegador permite explicar isso a quem usa.
 let bloqueado = false;
 document.addEventListener('securitypolicyviolation', e => { if (/^(connect|media)-src/.test(e.effectiveDirective)) bloqueado = true; });
@@ -93,7 +103,22 @@ function Logo({ c }) {
     className="grid place-items-center w-full aspect-video rounded-lg text-fundo text-2xl font-bold">${sigla}</span>`;
 }
 
-function Player({ canal, favorito, aoFavoritar, aoTrocar, aoFechar }) {
+function Programacao({ proximos, minuto }) {
+  const [tudo, setTudo] = useState(false);
+  const vistos = tudo ? proximos.slice(0, 40) : proximos.slice(0, 5);
+  return html`<section aria-labelledby="t-prog" className="mx-4 sm:mx-0 mt-4 rounded-xl bg-painel p-4">
+    <h2 id="t-prog" className="m-0 mb-2 flex items-center gap-2 text-lg font-bold"><${Icone} n="calendar-clock" className="text-coral" />Programação</h2>
+    <ol className="list-none m-0 p-0">${vistos.map(([a, b, t], i) => { const agora = a <= minuto && minuto < b;
+      const novoDia = i > 0 && dia(a) !== dia(vistos[i - 1][0]);
+      return html`<${React.Fragment} key=${a}>${novoDia && html`<li className="pt-3 pb-1 text-sm text-fraco capitalize">${dia(a)}</li>`}
+        <li aria-current=${agora ? 'true' : undefined} className=${'flex gap-4 py-1.5 ' + (agora ? 'font-semibold' : '')}>
+        <span className=${'shrink-0 w-12 tabular-nums ' + (agora ? 'text-coral' : 'text-fraco')}>${hora(a)}</span>
+        <span className="flex-1 min-w-0">${t}${agora && html`<span aria-hidden="true" className="block h-1 mt-1.5 rounded bg-linha overflow-hidden"><span className="block h-full bg-coral" style=${{ width: (minuto - a) / (b - a) * 100 + '%' }} /></span>`}</span></li><//>`; })}</ol>
+    ${proximos.length > 5 && html`<button onClick=${() => setTudo(x => !x)} aria-expanded=${tudo} className=${botao + ' mt-2 bg-alto hover:bg-linha'}>${tudo ? 'Mostrar menos' : 'Ver mais horários'}</button>`}
+    <p className="m-0 mt-3 text-sm text-fraco">Os horários podem mudar sem aviso da emissora.</p></section>`;
+}
+
+function Player({ canal, agora, favorito, aoFavoritar, aoTrocar, aoFechar }) {
   const video = useRef(), caixa = useRef(), timer = useRef();
   const [estado, setEstado] = useState('carregando'); // carregando | tocando | pausado | erro
   const [erro, setErro] = useState('');
@@ -186,7 +211,8 @@ function Player({ canal, favorito, aoFavoritar, aoTrocar, aoFechar }) {
         <p className="m-0 max-w-md text-[15px]">${erro}</p>
         <button id="tentar" onClick=${() => setTentativa(t => t + 1)} className=${botao + ' bg-coral text-fundo'}><${Icone} n="refresh-cw" />Tentar de novo</button></div>`}
       <div className=${'absolute inset-x-0 top-0 flex items-center gap-2 p-2 pl-4 bg-gradient-to-b from-black/80 to-transparent transition-opacity ' + (visivel ? '' : 'opacity-0 pointer-events-none')}>
-        <p className="m-0 flex-1 min-w-0 truncate font-semibold text-lg">${canal.nome}</p>
+        <div className="flex-1 min-w-0"><p className="m-0 truncate font-semibold text-lg leading-tight">${canal.nome}</p>
+          ${agora && html`<p className="m-0 truncate text-sm">${agora[2]}, até ${hora(agora[1])}</p>`}</div>
         <button onClick=${aoFavoritar} aria-pressed=${favorito} aria-label="Favoritar canal" className=${redondo + (favorito ? ' !text-coral' : '')}><${Icone} n="star" cheio=${favorito} /></button>
         <button onClick=${aoFechar} aria-label="Fechar player" className=${redondo}><${Icone} n="x" s=${22} /></button>
       </div>
@@ -268,6 +294,13 @@ function App() {
   const [grupo, setGrupo] = useState(TODOS), [busca, setBusca] = useState(''), [canal, setCanal] = useState(null);
   const [menu, setMenu] = useState(false), [modal, setModal] = useState(false), [limite, setLimite] = useState(PAGINA);
   const topo = useRef();
+  const [guia, setGuia] = useState({}), [minuto, setMinuto] = useState(() => Math.floor(Date.now() / 60000));
+  useEffect(() => { baixarGuia().then(setGuia);
+    const m = setInterval(() => setMinuto(Math.floor(Date.now() / 60000)), 30000), g = setInterval(() => baixarGuia().then(setGuia), 3 * 3600000);
+    return () => { clearInterval(m); clearInterval(g); }; }, []);
+  // O guia vale só para a lista que vem no app: em listas da pessoa o mesmo nome pode ser outro canal.
+  const proximos = c => c && !filmes && lista === EXEMPLO && Object.hasOwn(guia, c.nome) ? guia[c.nome].filter(p => p[1] > minuto) : [];
+  const noAr = c => { const p = proximos(c)[0]; return p && p[0] <= minuto ? p : null; };
   const [secao, setSecao] = useState('tv'); // tv | filmes | servicos
   const filmes = secao === 'filmes', servicos = secao === 'servicos';
   const lista = filmes ? CINEMA : listas.find(l => l.id === ativa) || EXEMPLO;
@@ -322,7 +355,8 @@ function App() {
         <button onClick=${() => setModal(true)} aria-label="Adicionar lista" className=${botao + ' bg-coral text-fundo hover:bg-[#ff9378] px-3 sm:px-4'}><${Icone} n="list-plus" /><span className="hidden sm:inline">Adicionar lista</span></button>
       </header>
       <main className="sm:px-6 pb-10">
-        ${canal && html`<${Player} canal=${canal} favorito=${favSet.has(canal.url)} aoFavoritar=${() => favoritar(canal)} aoTrocar=${trocar} aoFechar=${() => setCanal(null)} />`}
+        ${canal && html`<${Player} canal=${canal} agora=${noAr(canal)} favorito=${favSet.has(canal.url)} aoFavoritar=${() => favoritar(canal)} aoTrocar=${trocar} aoFechar=${() => setCanal(null)} />`}
+        ${canal && proximos(canal).length > 0 && html`<${Programacao} key=${canal.url} proximos=${proximos(canal)} minuto=${minuto} />`}
         <div className="flex items-baseline justify-between gap-3 px-4 sm:px-0 pt-5 pb-3"><h1 className="m-0 text-2xl font-bold truncate">${titulo}</h1>
           <span className="shrink-0 text-fraco text-[15px]">${n} ${(filmes ? ['filme', 'filmes'] : servicos ? ['serviço', 'serviços'] : ['canal', 'canais'])[n === 1 ? 0 : 1]}</span></div>
         ${filmes && html`<p className="px-4 sm:px-0 mt-0 mb-4 text-fraco text-[15px] max-w-[65ch]">Clássicos até 1956, tocados do Internet Archive. Os legendados estão indicados; os demais têm falas ou cartelas no idioma original.</p>`}
@@ -330,11 +364,11 @@ function App() {
         <ul className="list-none m-0 px-4 sm:px-0 grid sm:grid-cols-[repeat(auto-fill,minmax(260px,1fr))] gap-3">${servVis.map(s => html`<li key=${s.url}><a href=${s.url} target="_blank" rel="noopener" className="flex items-start gap-3 h-full rounded-xl bg-painel hover:bg-alto p-4 text-texto no-underline">
           <span className="flex-1 min-w-0"><b className="block text-lg">${s.nome}</b><span className="block">${s.desc}</span><span className="block text-fraco text-sm mt-1">${s.nota}</span></span><${Icone} n="external-link" className="text-coral mt-1" /></a></li>`)}</ul>`}
         ${servicos ? !n && html`<p className="px-4 sm:px-0 text-fraco">Nenhum serviço com esse nome.</p>` : visiveis.length ? html`<ul className="list-none m-0 px-4 sm:px-0 grid grid-cols-2 sm:grid-cols-[repeat(auto-fill,minmax(168px,1fr))] gap-3">
-          ${visiveis.slice(0, limite).map((c, i) => html`<li key=${c.url + i} className=${'relative min-w-0 rounded-xl bg-painel hover:bg-alto ' + (canal === c ? 'ring-2 ring-coral' : '')}>
+          ${visiveis.slice(0, limite).map((c, i) => { const ar = noAr(c); return html`<li key=${c.url + i} className=${'relative min-w-0 rounded-xl bg-painel hover:bg-alto ' + (canal === c ? 'ring-2 ring-coral' : '')}>
             <button onClick=${() => abrir(c)} className="block w-full text-left p-2 rounded-xl"><${Logo} c=${c} />
-              <span className="block pl-1 pr-9 pt-2 font-semibold leading-snug truncate">${c.nome}</span><span className=${'block pl-1 pr-9 pb-1 text-sm text-fraco ' + (c.info ? 'min-h-[44px]' : 'truncate')}>${c.info || c.grupo}</span></button>
+              <span className="block pl-1 pr-9 pt-2 font-semibold leading-snug truncate">${c.nome}</span><span className=${'block pl-1 pr-9 pb-1 text-sm text-fraco ' + (c.info ? 'min-h-[44px]' : 'truncate') + (ar ? ' !text-[#ffb39e]' : '')}>${ar ? 'Agora: ' + ar[2] : c.info || c.grupo}</span></button>
             <button onClick=${() => favoritar(c)} aria-pressed=${favSet.has(c.url)} aria-label=${'Favoritar ' + c.nome}
-              className=${'absolute right-0 bottom-1 grid place-items-center w-11 h-11 rounded-full ' + (favSet.has(c.url) ? 'text-coral' : 'text-fraco hover:text-texto')}><${Icone} n="star" cheio=${favSet.has(c.url)} /></button></li>`)}</ul>`
+              className=${'absolute right-0 bottom-1 grid place-items-center w-11 h-11 rounded-full ' + (favSet.has(c.url) ? 'text-coral' : 'text-fraco hover:text-texto')}><${Icone} n="star" cheio=${favSet.has(c.url)} /></button></li>`; })}</ul>`
         : html`<p className="px-4 sm:px-0 text-fraco">${grupo === FAVORITOS && !busca ? (filmes ? 'Nenhum filme favorito. Toque na estrela de um filme para guardá-lo aqui.' : 'Nenhum favorito nesta lista. Toque na estrela de um canal para guardá-lo aqui.') : 'Nada encontrado. Tente outro nome ou outra categoria.'}</p>`}
         ${!servicos && visiveis.length > limite && html`<div className="text-center pt-6"><button onClick=${() => setLimite(l => l + PAGINA)} className=${botao + ' bg-alto hover:bg-linha'}>Mostrar mais canais</button></div>`}
       </main>
