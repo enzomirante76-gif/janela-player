@@ -1,6 +1,6 @@
 // Guarda o app para abrir sem internet. Vídeos e listas nunca são guardados.
-const CACHE = 'janela-player-2';
-const APP = ['./', 'app.js', 'm3u.js', 'demo.js', 'canais.js', 'manifest.webmanifest', 'icone-192.png'];
+const CACHE = 'janela-player-3';
+const APP = ['./', 'app.js', 'm3u.js', 'demo.js', 'canais.js', 'filmes.js', 'manifest.webmanifest', 'icone-192.png'];
 const CDN = /^https:\/\/(cdnjs\.cloudflare\.com|cdn\.jsdelivr\.net|cdn\.tailwindcss\.com|fonts\.googleapis\.com|fonts\.gstatic\.com)\//;
 self.addEventListener('install', e => e.waitUntil(caches.open(CACHE).then(c => c.addAll(APP)).then(() => self.skipWaiting())));
 self.addEventListener('activate', e => e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim())));
