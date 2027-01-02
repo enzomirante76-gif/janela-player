@@ -1,0 +1,21 @@
+name: Atualizar programação e vídeos
+on:
+  schedule:
+    - cron: '23 3,9,15,21 * * *'
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency: guia
+jobs:
+  guia:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 ferramentas/guia.py || echo 'Guia mantido'
+      - run: python3 ferramentas/youtube.py || echo 'Vídeos mantidos'
+      - run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add guia.json youtube.json
+          git diff --cached --quiet || (git commit -m "Atualiza programação e vídeos" && git pull --rebase && git push)
