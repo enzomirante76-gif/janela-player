@@ -76,8 +76,12 @@ const baixarGuia = async () => (await baixarDados('guia.json')) || {};
 async function baixarVideos() {
   return ((await baixarDados('youtube.json')) || []).flatMap(c => c.videos.map(([id, nome, data]) =>
     ({ yt: id, url: 'https://www.youtube.com/watch?v=' + id, nome, data, dono: c.nome, grupo: c.grupo, logo: `https://i.ytimg.com/vi/${id}/mqdefault.jpg` })))
-    .sort((a, b) => b.data - a.data);
+    .concat(LIVES).sort((a, b) => b.data - a.data);
 }
+// Endereço oficial do YouTube que abre a transmissão que o canal estiver fazendo na hora.
+const LIVES = [['UCZiYbVptd3PVPf4f6eR6UaQ', 'CazéTV', 'Futebol e esporte'], ['UCgCKagVhzGnZcuP9bSMgMCg', 'ge tv', 'Futebol e esporte'], ['UCuiLR4p6wQ3xLEm15pEn1Xw', 'Record News', 'Notícias']].map(([id, dono, grupo]) =>
+  ({ yt: 'live_stream?channel=' + id, live: true, url: `https://www.youtube.com/channel/${id}/live`, nome: dono + ' ao vivo', dono, grupo, data: 1e12, logo: '' }));
+const quando = c => c.live ? 'Quando houver transmissão' : `${c.dono}, ${faz(c.data)}`;
 const faz = m => { const d = Math.floor((Date.now() / 60000 - m) / 1440); return d < 1 ? 'hoje' : d < 2 ? 'ontem' : d < 30 ? `há ${d} dias` : d < 60 ? 'há 1 mês' : d < 365 ? `há ${Math.floor(d / 30)} meses` : d < 730 ? 'há 1 ano' : `há ${Math.floor(d / 365)} anos`; };
 const hora = m => new Date(m * 60000).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
 const dia = m => new Date(m * 60000).toLocaleDateString('pt-BR', { weekday: 'long' });
@@ -381,9 +385,9 @@ function CartaoVideo({ c, aoAbrir }) {
   const [falhou, setFalhou] = useState(false);
   return html`<button onClick=${aoAbrir} className="group block w-full text-left rounded-xl !outline-none scroll-my-24">
     <span className="grid place-items-center relative aspect-video rounded-xl overflow-hidden bg-alto transition-transform duration-150 group-hover:scale-[1.03] group-focus:scale-[1.03] group-focus:ring-[3px] ring-coral">
-      ${falhou ? html`<${Icone} n="circle-play" s=${40} className="text-fraco" />` : html`<img src=${c.logo} alt="" loading="lazy" onError=${() => setFalhou(true)} className="w-full h-full object-cover" />`}</span>
+      ${c.live ? html`<span className="px-3 text-center"><span className="block text-2xl font-bold leading-tight">${c.dono}</span><span className="inline-block mt-2 px-2 rounded bg-[#c9371f] text-white text-sm font-semibold">Ao vivo</span></span>` : falhou ? html`<${Icone} n="circle-play" s=${40} className="text-fraco" />` : html`<img src=${c.logo} alt="" loading="lazy" onError=${() => setFalhou(true)} className="w-full h-full object-cover" />`}</span>
     <span className="pt-2 px-1 font-semibold leading-snug line-clamp-2">${c.nome}</span>
-    <span className="block pt-0.5 px-1 text-sm text-fraco truncate">${c.dono}, ${faz(c.data)}</span></button>`;
+    <span className="block pt-0.5 px-1 text-sm text-fraco truncate">${quando(c)}</span></button>`;
 }
 
 // Vídeos do YouTube tocam no player do próprio YouTube, sem nada por cima dele.
@@ -399,9 +403,9 @@ function PlayerYouTube({ video, fila, aoAbrir, aoFechar }) {
     <div className="flex-1 min-h-0 flex flex-col lg:flex-row">
       <div className="shrink-0 lg:shrink lg:flex-1 min-w-0 bg-black aspect-video lg:aspect-auto max-h-[62dvh] lg:max-h-none">
         ${window.CAPAS ? html`<div className="h-full grid place-items-center p-6 text-center"><p className="m-0 max-w-sm">${AVISO_PREVIA} Este vídeo toca na versão publicada do player.</p></div>`
-        : html`<iframe key=${video.yt} src=${`https://www.youtube-nocookie.com/embed/${video.yt}?autoplay=1&rel=0&hl=pt-BR`} title=${video.nome} allow="autoplay; encrypted-media; fullscreen; picture-in-picture" allowFullScreen referrerPolicy="strict-origin-when-cross-origin" className="block w-full h-full border-0" />`}</div>
+        : html`<iframe key=${video.yt} src=${`https://www.youtube-nocookie.com/embed/${video.yt}${video.live ? '&' : '?'}autoplay=1&rel=0&hl=pt-BR`} title=${video.nome} allow="autoplay; encrypted-media; fullscreen; picture-in-picture" allowFullScreen referrerPolicy="strict-origin-when-cross-origin" className="block w-full h-full border-0" />`}</div>
       <div className="flex-1 lg:flex-none lg:w-[380px] min-h-0 overflow-y-auto p-4">
-        <p className="m-0 text-lg font-bold leading-snug">${video.nome}</p><p className="m-0 mt-1 mb-5 text-fraco">${video.dono}, ${faz(video.data)}</p>
+        <p className="m-0 text-lg font-bold leading-snug">${video.nome}</p><p className="m-0 mt-1 mb-5 text-fraco">${video.live ? 'Se aparecer “vídeo não disponível”, o canal não está transmitindo agora ou só liberou no YouTube. Nesse caso, use o botão Abrir no YouTube.' : quando(video)}</p>
         <ul aria-label="Mais vídeos" className="list-none m-0 p-0 grid grid-cols-2 lg:grid-cols-1 gap-4">${outros.map(c => html`<li key=${c.yt} className="min-w-0"><${CartaoVideo} c=${c} aoAbrir=${() => aoAbrir(c, fila)} /></li>`)}</ul></div></div></section>`;
 }
 
@@ -551,10 +555,10 @@ function App() {
   const cartaoMisto = (c, fila) => html`<${Cartao} c=${c} ativo=${canal === c} favorito=${favSet.has(c.url)} ar=${noAr(c)} feito=${feito(c)} aoAbrir=${() => mesmoTipo(fila)(c)} aoFavoritar=${() => favoritar(c)} />`;
 
   // Nas fileiras, no máximo 3 vídeos por canal, para nenhum ocupar tudo.
-  const faixasVideo = useMemo(() => { const m = new Map(), q = new Map(); for (const v of videos) { const k = (q.get(v.dono) || 0) + 1; q.set(v.dono, k); if (k > 3) continue; if (!m.has(v.grupo)) m.set(v.grupo, []); m.get(v.grupo).push(v); }
+  const faixasVideo = useMemo(() => { const m = new Map(), q = new Map(); for (const v of videos) { if (v.live) continue; const k = (q.get(v.dono) || 0) + 1; q.set(v.dono, k); if (k > 3) continue; if (!m.has(v.grupo)) m.set(v.grupo, []); m.get(v.grupo).push(v); }
     return ['Futebol e esporte', 'Música', 'Humor', 'Infantil', 'Curiosidades e ciência', 'Notícias'].filter(g => m.has(g)).map(g => [g, m.get(g).slice(0, 24)]); }, [videos]);
   // Sem filtro, um vídeo de cada tema por vez, para as notícias não tomarem a tela.
-  const misturados = useMemo(() => { const r = []; for (let i = 0; i < 24; i++) for (const [, l] of faixasVideo) if (l[i]) r.push(l[i]); const ja = new Set(r); return [...r, ...videos.filter(v => !ja.has(v))]; }, [faixasVideo, videos]);
+  const misturados = useMemo(() => { const r = videos.filter(v => v.live); for (let i = 0; i < 24; i++) for (const [, l] of faixasVideo) if (l[i]) r.push(l[i]); const ja = new Set(r); return [...r, ...videos.filter(v => !ja.has(v))]; }, [faixasVideo, videos]);
   const continuar = Object.keys(posicoes).map(u => porUrl.get(u)).filter(c => c?.filme);
   const favoritos = favs.map(u => porUrl.get(u)).filter(Boolean);
   const aoVivo = tv.canais.filter(noAr);
@@ -566,6 +570,7 @@ function App() {
     inicio: () => html`<h1 className="sr-only">Início</h1>
       <${Faixa} titulo="Continuar assistindo" itens=${continuar} cartao=${cartao} />
       <${Faixa} titulo="No ar agora" itens=${aoVivo} largura="w-[290px] md:w-[330px]" cartao=${(c, fila) => html`<${NoAr} c=${c} ar=${noAr(c)} ativo=${canal === c} aoAbrir=${() => abrir(c, fila)} />`} verTodos=${() => irPara('guia')} />
+      <${Faixa} titulo="Ao vivo no YouTube" itens=${LIVES} largura="w-[220px] md:w-[270px]" cartao=${(c, fila) => html`<${CartaoVideo} c=${c} aoAbrir=${() => abrir(c, fila)} />`} />
       <${Faixa} titulo="Seus favoritos" itens=${favoritos} cartao=${cartaoMisto} verTodos=${() => irPara('biblioteca')} />
       <${Faixa} titulo="Vistos recentemente" itens=${vistos.slice(0, 20)} cartao=${cartaoMisto} verTodos=${() => irPara('biblioteca')} />
       <${Faixas} canais=${tv.canais} prefixo="" cartao=${cartao} verTodos=${g => descobrir('tv', g)} />

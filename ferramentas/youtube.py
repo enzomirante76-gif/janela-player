@@ -13,7 +13,7 @@ CANAIS = {
         'UCV4XcEqBswMCryorV_gNENw': 'Turma da Mônica', 'UC-adUJnjdrRnRlOJGoDtTqw': 'O Show da Luna!',
         'UCGs6qb1ohFhDzeHbYeJlsAA': 'Palavra Cantada', 'UCZcsG6kUpOLQZZpTMSAernw': 'Bob Zoom',
         'UCe-BBpsnL89BMr6WbvBQ9dw': 'Patati Patatá', 'UCSTRjDcHo-SmlUxftZbguIg': 'TV Rá Tim Bum'},
-    'Futebol e esporte': {'UCZiYbVptd3PVPf4f6eR6UaQ': 'CazéTV', 'UCgCKagVhzGnZcuP9bSMgMCg': 'ge tv',
+    'Futebol e esporte': {'UCgCKagVhzGnZcuP9bSMgMCg': 'ge tv',
         'UCFjrDmEnxrG5TRGVO0TPHLA': 'Desimpedidos', 'UCs-6sCz2LJm1PrWQN4ErsPw': 'TNT Sports Brasil',
         'UCw5-xj3AKqEizC7MvHaIPqA': 'ESPN Brasil', 'UCaf4uhI8ItLyM_6kZ5I5Zdw': 'Paulistão',
         'UCADFFCsD8JQBa9RQmyisjpA': 'Time Brasil TV', 'UCf9WJPpsh5BHDY-OeISgIqA': 'N Sports'},
@@ -87,7 +87,10 @@ def main():
         except Exception as erro:
             print(nome, 'falhou:', erro, file=sys.stderr)
             vs = []
-        vs = vs or antes.get(cid, {}).get('videos', [])
+        # O feed traz só 15 itens, muitos deles Shorts: guarda também os vídeos já vistos, por até 60 dias.
+        novos, limite = {v[0] for v in vs}, time.time() // 60 - 60 * 1440
+        velhos = [v for v in antes.get(cid, {}).get('videos', []) if v[0] not in novos]
+        vs = sorted(vs + [v for v in velhos if v[2] > limite], key=lambda v: -v[2])[:30] or velhos
         return {'id': cid, 'nome': nome, 'grupo': tema, 'videos': vs} if vs else None
 
     with ThreadPoolExecutor(4) as ex:
