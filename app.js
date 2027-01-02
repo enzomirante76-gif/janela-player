@@ -346,7 +346,7 @@ function Listas({ listas, ativa, aoUsar, aoAdicionar, aoApagar, aoFechar }) {
 // Navegação por setas (teclado e controle remoto): leva o foco ao item mais próximo naquela direção.
 function mover(dir) {
   const raiz = document.querySelector('dialog[open]') || document.fullscreenElement || document.querySelector('[data-cheio]') || document.body;
-  const todos = [...raiz.querySelectorAll('button,a[href],input:not([hidden])')].filter(e => !e.disabled && (e.checkVisibility ? e.checkVisibility({ visibilityProperty: true }) : e.offsetParent));
+  const todos = [...raiz.querySelectorAll('button,a[href],input:not([hidden])')].filter(e => !e.disabled && !e.matches('[data-estrela]') && (e.checkVisibility ? e.checkVisibility({ visibilityProperty: true }) : e.offsetParent));
   const a = document.activeElement;
   if (!a || a === document.body || !raiz.contains(a)) { (raiz.querySelector('main button') || todos[0])?.focus(); return; }
   const p = a.getBoundingClientRect(), vert = dir === 'ArrowUp' || dir === 'ArrowDown';
@@ -373,7 +373,7 @@ function Cartao({ c, ativo, favorito, ar, aoAbrir, aoFavoritar, aoFocar, feito }
         ${feito > 0 && html`<span aria-hidden="true" className="absolute inset-x-2 bottom-1 h-1 rounded bg-white/30 overflow-hidden"><span className="block h-full bg-coral" style=${{ width: feito + '%' }} /></span>`}</span>
       <span className=${c.filme ? 'sr-only' : 'pt-2 px-1 font-semibold leading-snug line-clamp-2'}>${c.nome}</span>
       <span className=${'px-1 text-sm leading-snug line-clamp-2 ' + (c.filme ? 'pt-2 ' : '') + (ar ? 'text-[#ffb39e]' : 'text-fraco')}>${ar ? ar[2] : c.info || c.grupo}</span></button>
-    <button onClick=${aoFavoritar} aria-pressed=${favorito} aria-label=${'Favoritar ' + c.nome}
+    <button data-estrela onClick=${aoFavoritar} aria-pressed=${favorito} aria-label=${'Favoritar ' + c.nome}
       className=${'absolute right-1 top-1 grid place-items-center w-10 h-10 rounded-full bg-black/60 text-white transition-opacity ' + (favorito ? '!text-coral' : 'opacity-0 pointer-events-none md:pointer-events-auto group-hover:opacity-100 focus:opacity-100')}><${Icone} n="star" s=${18} cheio=${favorito} /></button></div>`;
 }
 
