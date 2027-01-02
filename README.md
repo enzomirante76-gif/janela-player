@@ -12,9 +12,9 @@ hospedagem com https (GitHub Pages, Netlify etc.) e abra o endereço. No celular
 
 ## Programação
 
-`guia.json` traz os horários de cerca de 30 canais. No repositório, a ação "Atualizar programação" refaz o arquivo duas
-vezes por dia com `ferramentas/guia.py`, a partir do [EPG-Scrapper-BR](https://github.com/marcoshimselfxd/EPG-Scrapper-BR)
-e da grade oficial da DW. Se hospedar em outro endereço, troque a constante `GUIA` em `app.js`.
+`guia.json` traz os horários de cerca de 30 canais. No repositório, a ação "Atualizar programação e vídeos" refaz o arquivo
+quatro vezes por dia com `ferramentas/guia.py`, a partir do [EPG-Scrapper-BR](https://github.com/marcoshimselfxd/EPG-Scrapper-BR)
+e da grade oficial da DW. Se hospedar em outro endereço, troque a constante `DADOS` em `app.js`.
 
 ## Teclas e controle remoto
 
@@ -23,3 +23,8 @@ Em tela cheia, seta para cima abre a lista de canais e seta para baixo mostra os
 Espaço: pausar. F: tela cheia. M: som. L: lista de canais.
 
 `posters/`: cenas dos próprios filmes em domínio público, usadas como capa.
+
+## Vídeos do YouTube
+
+`youtube.json` traz os vídeos novos dos canais listados em `ferramentas/youtube.py`. Só entram vídeos que o dono
+permite incorporar, e eles tocam no player do próprio YouTube. Para trocar canais, edite a lista `CANAIS`.

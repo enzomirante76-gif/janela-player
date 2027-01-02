@@ -1,5 +1,6 @@
 // Ícones Lucide (licença ISC)
 const ICONES = {
+ "circle-play": "<circle cx=\"12\" cy=\"12\" r=\"10\" /><polygon points=\"10 8 16 12 10 16 10 8\" />",
  "compass": "<path d=\"m16.24 7.76-1.804 5.411a2 2 0 0 1-1.265 1.265L7.76 16.24l1.804-5.411a2 2 0 0 1 1.265-1.265z\" /><circle cx=\"12\" cy=\"12\" r=\"10\" />",
  "library": "<path d=\"m16 6 4 14\" /><path d=\"M12 6v14\" /><path d=\"M8 8v12\" /><path d=\"M4 4v16\" />",
  "arrow-left": "<path d=\"m12 19-7-7 7-7\" /><path d=\"M19 12H5\" />",
@@ -65,11 +66,19 @@ const CINEMA = { id: 'cinema', nome: 'Filmes em domínio público', canais: wind
 const tempo = s => { s = Math.floor(s || 0); const h = Math.floor(s / 3600), m = Math.floor(s / 60) % 60, x = String(s % 60).padStart(2, '0'); return h ? `${h}:${String(m).padStart(2, '0')}:${x}` : `${m}:${x}`; };
 
 // Programação: guia.json é refeito duas vezes por dia no GitHub (veja ferramentas/guia.py).
-const GUIA = ['https://raw.githubusercontent.com/enzomirante76-gif/janela-player/main/guia.json', 'guia.json'];
-async function baixarGuia() {
-  for (const u of GUIA) try { const r = await fetch(u); if (r.ok) return (await r.json()).canais || {}; } catch {}
-  return {};
+const DADOS = 'https://raw.githubusercontent.com/enzomirante76-gif/janela-player/main/';
+async function baixarDados(arquivo) {
+  for (const u of [DADOS + arquivo, arquivo]) try { const r = await fetch(u); if (r.ok) return (await r.json()).canais; } catch {}
+  return null;
 }
+const baixarGuia = async () => (await baixarDados('guia.json')) || {};
+// Vídeos de canais oficiais do YouTube (ferramentas/youtube.py): do mais novo ao mais antigo.
+async function baixarVideos() {
+  return ((await baixarDados('youtube.json')) || []).flatMap(c => c.videos.map(([id, nome, data]) =>
+    ({ yt: id, url: 'https://www.youtube.com/watch?v=' + id, nome, data, dono: c.nome, grupo: c.grupo, logo: `https://i.ytimg.com/vi/${id}/mqdefault.jpg` })))
+    .sort((a, b) => b.data - a.data);
+}
+const faz = m => { const d = Math.floor((Date.now() / 60000 - m) / 1440); return d < 1 ? 'hoje' : d < 2 ? 'ontem' : d < 30 ? `há ${d} dias` : d < 60 ? 'há 1 mês' : d < 365 ? `há ${Math.floor(d / 30)} meses` : d < 730 ? 'há 1 ano' : `há ${Math.floor(d / 365)} anos`; };
 const hora = m => new Date(m * 60000).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
 const dia = m => new Date(m * 60000).toLocaleDateString('pt-BR', { weekday: 'long' });
 
@@ -362,10 +371,38 @@ function Cartao({ c, ativo, favorito, ar, aoAbrir, aoFavoritar, aoFocar, feito }
         <${Logo} c=${c} forma=${(c.filme ? 'aspect-[2/3]' : 'aspect-square') + ' rounded-xl'} />
         ${ar && html`<span aria-hidden="true" className="absolute inset-x-3 bottom-2 h-1 rounded bg-black/25 overflow-hidden"><span className="block h-full bg-[#d8492a]" style=${{ width: ar[3] + '%' }} /></span>`}
         ${feito > 0 && html`<span aria-hidden="true" className="absolute inset-x-2 bottom-1 h-1 rounded bg-white/30 overflow-hidden"><span className="block h-full bg-coral" style=${{ width: feito + '%' }} /></span>`}</span>
-      <span className=${c.filme ? 'sr-only' : 'block pt-2 px-1 font-semibold leading-snug line-clamp-2'}>${c.nome}</span>
-      <span className=${'block px-1 text-sm leading-snug line-clamp-2 ' + (c.filme ? 'pt-2 ' : '') + (ar ? 'text-[#ffb39e]' : 'text-fraco')}>${ar ? ar[2] : c.info || c.grupo}</span></button>
+      <span className=${c.filme ? 'sr-only' : 'pt-2 px-1 font-semibold leading-snug line-clamp-2'}>${c.nome}</span>
+      <span className=${'px-1 text-sm leading-snug line-clamp-2 ' + (c.filme ? 'pt-2 ' : '') + (ar ? 'text-[#ffb39e]' : 'text-fraco')}>${ar ? ar[2] : c.info || c.grupo}</span></button>
     <button onClick=${aoFavoritar} aria-pressed=${favorito} aria-label=${'Favoritar ' + c.nome}
       className=${'absolute right-1 top-1 grid place-items-center w-10 h-10 rounded-full bg-black/60 text-white transition-opacity ' + (favorito ? '!text-coral' : 'opacity-0 pointer-events-none md:pointer-events-auto group-hover:opacity-100 focus:opacity-100')}><${Icone} n="star" s=${18} cheio=${favorito} /></button></div>`;
+}
+
+function CartaoVideo({ c, aoAbrir }) {
+  const [falhou, setFalhou] = useState(false);
+  return html`<button onClick=${aoAbrir} className="group block w-full text-left rounded-xl !outline-none scroll-my-24">
+    <span className="grid place-items-center relative aspect-video rounded-xl overflow-hidden bg-alto transition-transform duration-150 group-hover:scale-[1.03] group-focus:scale-[1.03] group-focus:ring-[3px] ring-coral">
+      ${falhou ? html`<${Icone} n="circle-play" s=${40} className="text-fraco" />` : html`<img src=${c.logo} alt="" loading="lazy" onError=${() => setFalhou(true)} className="w-full h-full object-cover" />`}</span>
+    <span className="pt-2 px-1 font-semibold leading-snug line-clamp-2">${c.nome}</span>
+    <span className="block pt-0.5 px-1 text-sm text-fraco truncate">${c.dono}, ${faz(c.data)}</span></button>`;
+}
+
+// Vídeos do YouTube tocam no player do próprio YouTube, sem nada por cima dele.
+function PlayerYouTube({ video, fila, aoAbrir, aoFechar }) {
+  const voltar = useRef(), i = fila.indexOf(video);
+  useEffect(() => { voltar.current?.focus(); const t = e => { if (['Escape', 'Backspace', 'GoBack', 'BrowserBack'].includes(e.key)) { e.preventDefault(); aoFechar(); } }; addEventListener('keydown', t); return () => removeEventListener('keydown', t); }, []);
+  const outros = [...fila.slice(i + 1), ...fila.slice(0, i)].slice(0, 30);
+  return html`<section aria-label="Player" data-cheio="" className="fixed inset-0 z-40 bg-fundo text-texto flex flex-col">
+    <div className="shrink-0 flex items-center gap-2 p-2 md:px-4">
+      <button ref=${voltar} onClick=${aoFechar} aria-label="Voltar" className=${redondo}><${Icone} n="arrow-left" s=${24} /></button>
+      <p className="m-0 flex-1 min-w-0 truncate font-semibold text-lg">${video.nome}</p>
+      <a href=${video.url} target="_blank" rel="noopener" className=${botao + ' shrink-0 bg-painel hover:bg-alto text-texto no-underline !px-3'}><${Icone} n="external-link" /><span className="hidden sm:inline">Abrir no YouTube</span></a></div>
+    <div className="flex-1 min-h-0 flex flex-col lg:flex-row">
+      <div className="shrink-0 lg:shrink lg:flex-1 min-w-0 bg-black aspect-video lg:aspect-auto max-h-[62dvh] lg:max-h-none">
+        ${window.CAPAS ? html`<div className="h-full grid place-items-center p-6 text-center"><p className="m-0 max-w-sm">${AVISO_PREVIA} Este vídeo toca na versão publicada do player.</p></div>`
+        : html`<iframe key=${video.yt} src=${`https://www.youtube-nocookie.com/embed/${video.yt}?autoplay=1&rel=0&hl=pt-BR`} title=${video.nome} allow="autoplay; encrypted-media; fullscreen; picture-in-picture" allowFullScreen referrerPolicy="strict-origin-when-cross-origin" className="block w-full h-full border-0" />`}</div>
+      <div className="flex-1 lg:flex-none lg:w-[380px] min-h-0 overflow-y-auto p-4">
+        <p className="m-0 text-lg font-bold leading-snug">${video.nome}</p><p className="m-0 mt-1 mb-5 text-fraco">${video.dono}, ${faz(video.data)}</p>
+        <ul aria-label="Mais vídeos" className="list-none m-0 p-0 grid grid-cols-2 lg:grid-cols-1 gap-4">${outros.map(c => html`<li key=${c.yt} className="min-w-0"><${CartaoVideo} c=${c} aoAbrir=${() => aoAbrir(c, fila)} /></li>`)}</ul></div></div></section>`;
 }
 
 // Cartão largo do que está no ar: logotipo, programa e quanto falta.
@@ -373,7 +410,7 @@ function NoAr({ c, ar, ativo, aoAbrir }) {
   return html`<button onClick=${aoAbrir} className=${'flex items-center gap-4 w-full h-full p-3 rounded-2xl text-left bg-painel hover:bg-alto scroll-my-24 ' + (ativo ? 'ring-[3px] ring-coral' : '')}>
     <span className="shrink-0 w-[84px]"><${Logo} c=${c} /></span>
     <span className="flex-1 min-w-0"><span className="block truncate text-fraco text-[15px]">${c.nome}</span>
-      <span className="block text-lg font-bold leading-tight line-clamp-2">${ar[2]}</span>
+      <span className="text-lg font-bold leading-tight line-clamp-2">${ar[2]}</span>
       <span aria-hidden="true" className="block h-1 mt-2.5 rounded bg-linha overflow-hidden"><span className="block h-full bg-coral" style=${{ width: ar[3] + '%' }} /></span>
       <span className="block mt-1.5 text-sm text-fraco">até ${hora(ar[1])}</span></span></button>`;
 }
@@ -437,7 +474,7 @@ function Guia({ canais, proximos, minuto, canal, aoAbrir }) {
     </div></div>`;
 }
 
-const SECOES = [['inicio', 'Início', 'house'], ['descobrir', 'Descobrir', 'compass'], ['guia', 'Guia', 'calendar-days'], ['biblioteca', 'Biblioteca', 'library'], ['servicos', 'Grátis', 'gift']];
+const SECOES = [['inicio', 'Início', 'house'], ['descobrir', 'Descobrir', 'compass'], ['guia', 'Guia', 'calendar-days'], ['videos', 'Vídeos', 'circle-play'], ['biblioteca', 'Salvos', 'library'], ['servicos', 'Grátis', 'gift']];
 
 function App() {
   const [listas, setListas] = useState(() => [EXEMPLO, ...pegar('listas', [])]);
@@ -450,6 +487,8 @@ function App() {
   const [tocando, setTocando] = useState(null), [cheio, setCheio] = useState(false); // tocando: { canal, fila }
   const [modal, setModal] = useState(false);
   const rolo = useRef();
+  const [videos, setVideos] = useState([]), [tema, setTema] = useState(TODOS), [dono, setDono] = useState(TODOS);
+  useEffect(() => { baixarVideos().then(setVideos); }, []);
   const [guia, setGuia] = useState({}), [minuto, setMinuto] = useState(() => Math.floor(Date.now() / 60000));
   useEffect(() => { baixarGuia().then(setGuia);
     const m = setInterval(() => setMinuto(Math.floor(Date.now() / 60000)), 30000), g = setInterval(() => baixarGuia().then(setGuia), 3 * 3600000);
@@ -468,7 +507,7 @@ function App() {
   const fonte = tipo === 'filmes' ? CINEMA.canais : tv.canais;
   const grupos = useMemo(() => [...new Set(fonte.map(c => c.grupo))], [fonte]);
   const achados = fonte.filter(c => (grupo === TODOS || c.grupo === grupo) && (mostrar === 'todos' || (mostrar === 'favoritos' ? favSet.has(c.url) : noAr(c))));
-  useEffect(() => { setLimite(PAGINA); setFoco(null); }, [fonte, grupo, mostrar, termo]);
+  useEffect(() => { setLimite(PAGINA); setFoco(null); }, [fonte, grupo, mostrar, termo, tema, dono]);
 
   const minimizar = useCallback(() => { if (document.fullscreenElement) document.exitFullscreen(); if (history.state?.player) history.back(); else setCheio(false); }, []);
   const expandir = useCallback(() => { setCheio(true); try { if (!history.state?.player) history.pushState({ player: true }, ''); } catch {} }, []);
@@ -486,6 +525,9 @@ function App() {
     addEventListener('keydown', t); return () => removeEventListener('keydown', t);
   }, [canal, cheio]);
 
+  // Vídeo do YouTube não fica em miniatura: sair da tela dele encerra.
+  useEffect(() => { if (canal?.yt && !cheio) setTocando(null); }, [canal, cheio]);
+
   const irPara = s => { setSecao(s); setBusca(''); rolo.current?.scrollTo(0, 0); };
   const descobrir = (t, g = TODOS, m = 'todos') => { setTipo(t); setGrupo(g); setMostrar(m); irPara('descobrir'); };
   const fechar = () => { if (cheio) minimizar(); setTocando(null); };
@@ -496,7 +538,7 @@ function App() {
   };
   const apagar = id => { const novas = listas.filter(l => l.id !== id); setListas(novas); guardar('listas', novas.slice(1)); if (id === ativa) usar('exemplo'); };
   const favoritar = c => setFavs(f => { const n = f.includes(c.url) ? f.filter(u => u !== c.url) : [...f, c.url]; guardar('favoritos', n); return n; });
-  const tocar = (c, fila) => { setTocando({ canal: c, fila }); setRecentes(r => { const n = [c.url, ...r.filter(u => u !== c.url)].slice(0, 30); guardar('recentes', n); return n; }); };
+  const tocar = (c, fila) => { setTocando({ canal: c, fila }); if (c.yt) return; setRecentes(r => { const n = [c.url, ...r.filter(u => u !== c.url)].slice(0, 30); guardar('recentes', n); return n; }); };
   const abrir = (c, fila) => { tocar(c, fila); expandir(); };
   const trocar = useCallback(p => { if (!tocando) return; const { canal: c, fila } = tocando, i = fila.indexOf(c); tocar(fila[(Math.max(i, 0) + p + fila.length) % fila.length], fila); }, [tocando]);
 
@@ -508,6 +550,11 @@ function App() {
   const mesmoTipo = fila => (c => abrir(c, fila.filter(x => !!x.filme === !!c.filme)));
   const cartaoMisto = (c, fila) => html`<${Cartao} c=${c} ativo=${canal === c} favorito=${favSet.has(c.url)} ar=${noAr(c)} feito=${feito(c)} aoAbrir=${() => mesmoTipo(fila)(c)} aoFavoritar=${() => favoritar(c)} />`;
 
+  // Nas fileiras, no máximo 3 vídeos por canal, para nenhum ocupar tudo.
+  const faixasVideo = useMemo(() => { const m = new Map(), q = new Map(); for (const v of videos) { const k = (q.get(v.dono) || 0) + 1; q.set(v.dono, k); if (k > 3) continue; if (!m.has(v.grupo)) m.set(v.grupo, []); m.get(v.grupo).push(v); }
+    return ['Futebol e esporte', 'Música', 'Humor', 'Infantil', 'Curiosidades e ciência', 'Notícias'].filter(g => m.has(g)).map(g => [g, m.get(g).slice(0, 24)]); }, [videos]);
+  // Sem filtro, um vídeo de cada tema por vez, para as notícias não tomarem a tela.
+  const misturados = useMemo(() => { const r = []; for (let i = 0; i < 24; i++) for (const [, l] of faixasVideo) if (l[i]) r.push(l[i]); const ja = new Set(r); return [...r, ...videos.filter(v => !ja.has(v))]; }, [faixasVideo, videos]);
   const continuar = Object.keys(posicoes).map(u => porUrl.get(u)).filter(c => c?.filme);
   const favoritos = favs.map(u => porUrl.get(u)).filter(Boolean);
   const aoVivo = tv.canais.filter(noAr);
@@ -522,6 +569,7 @@ function App() {
       <${Faixa} titulo="Seus favoritos" itens=${favoritos} cartao=${cartaoMisto} verTodos=${() => irPara('biblioteca')} />
       <${Faixa} titulo="Vistos recentemente" itens=${vistos.slice(0, 20)} cartao=${cartaoMisto} verTodos=${() => irPara('biblioteca')} />
       <${Faixas} canais=${tv.canais} prefixo="" cartao=${cartao} verTodos=${g => descobrir('tv', g)} />
+      ${faixasVideo.map(([g, cs]) => html`<${Faixa} key=${'y' + g} titulo=${'YouTube: ' + g.toLowerCase()} itens=${cs} largura="w-[220px] md:w-[270px]" cartao=${(c, fila) => html`<${CartaoVideo} c=${c} aoAbrir=${() => abrir(c, fila)} />`} verTodos=${() => { setTema(g); setDono(TODOS); irPara('videos'); }} />`)}
       <${Faixas} canais=${CINEMA.canais} prefixo="Filmes: " cartao=${cartao} verTodos=${g => descobrir('filmes', g)} />`,
     descobrir: () => { const alvo = foco && achados.includes(foco) ? foco : achados[0]; return html`<h1 className="sr-only">Descobrir</h1>
       <div className="flex gap-7 items-start pt-2"><div className="flex-1 min-w-0">
@@ -535,16 +583,26 @@ function App() {
     guia: () => { const cs = tv.canais.filter(c => proximos(c)[0]?.[0] < minuto + 450); return html`<${H1}>Guia de programação<//>
       ${cs.length ? html`<p className="mt-0 mb-4 text-fraco max-w-[65ch]">Toque em um programa para abrir o canal. Os horários podem mudar sem aviso da emissora.</p><${Guia} canais=${cs} proximos=${proximos} minuto=${minuto} canal=${canal} aoAbrir=${abrir} />`
       : html`<${Vazio}>${tv !== EXEMPLO ? 'O guia cobre só os canais abertos que vêm no app. Toque em Listas para voltar a eles.' : 'A programação não carregou. Confira a internet e abra o player de novo.'}<//>`}`; },
-    biblioteca: () => html`<${H1}>Biblioteca<//>
+    biblioteca: () => html`<${H1}>Salvos<//>
       ${!favoritos.length && !vistos.length && html`<${Vazio}>Aqui ficam seus favoritos e o que você já assistiu. Abra um canal e toque na estrela para guardá-lo.<//>`}
       ${[['Continuar assistindo', continuar], ['Favoritos', favoritos], ['Vistos recentemente', vistos]].map(([t, cs]) => cs.length > 0 && html`<section key=${t} className="pb-8"><h2 className="m-0 pb-3 text-xl font-semibold">${t}</h2><${Grade} itens=${cs} cartao=${cartaoMisto} /></section>`)}`,
+    videos: () => { const temas = [...new Set(videos.map(v => v.grupo))], donos = [...new Set(videos.filter(v => tema === TODOS || v.grupo === tema).map(v => v.dono))].sort();
+      const vs = tema === TODOS && dono === TODOS ? misturados : videos.filter(v => (tema === TODOS || v.grupo === tema) && (dono === TODOS || v.dono === dono));
+      return html`<${H1}>Vídeos<//><p className="mt-0 mb-4 text-fraco max-w-[65ch]">Novidades de canais oficiais do YouTube, tocadas no player do YouTube.</p>
+      ${videos.length ? html`<div className="flex flex-wrap gap-2 md:gap-3 pb-6"><${Escolha} id="v-tema" rotulo="Tema" valor=${tema} aoMudar=${v => { setTema(v); setDono(TODOS); }} opcoes=${[[TODOS, 'Todos os temas'], ...temas.map(t => [t, t])]} />
+        <${Escolha} id="v-dono" rotulo="Canal do YouTube" valor=${dono} aoMudar=${setDono} opcoes=${[[TODOS, 'Todos os canais'], ...donos.map(t => [t, t])]} /></div>
+      <ul className="list-none m-0 p-0 grid gap-x-4 gap-y-6 grid-cols-[repeat(auto-fill,minmax(158px,1fr))] md:grid-cols-[repeat(auto-fill,minmax(240px,1fr))]">${vs.slice(0, limite).map(c => html`<li key=${c.yt} className="min-w-0"><${CartaoVideo} c=${c} aoAbrir=${() => abrir(c, vs)} /></li>`)}</ul>
+      ${vs.length > limite && html`<div className="text-center pt-8"><button onClick=${() => setLimite(l => l + PAGINA)} className=${botao + ' rounded-full bg-painel hover:bg-alto px-8'}>Mostrar mais</button></div>`}`
+      : html`<${Vazio}>Os vídeos não carregaram. Confira a internet e abra o player de novo.<//>`}`; },
     servicos: () => html`<${H1}>Serviços grátis<//><p className="mt-0 mb-4 text-fraco max-w-[65ch]">Abrem no site oficial, fora do player. Alguns pedem cadastro.</p>${servicos(window.SERVICOS)}`,
   };
   const resultados = () => { const acha = l => l.filter(c => indice.get(c).includes(termo)).slice(0, PAGINA);
     const cs = acha(tv.canais), fs = acha(CINEMA.canais), ss = window.SERVICOS.filter(s => limpa(s.nome + ' ' + s.desc).includes(termo));
+    const ys = videos.filter(v => limpa(v.nome + ' ' + v.dono).includes(termo)).slice(0, 60);
     const naTv = tv.canais.filter(c => { const a = noAr(c); return a && limpa(a[2]).includes(termo) && !cs.includes(c); });
-    return html`<${H1}>${cs.length + fs.length + ss.length + naTv.length ? `Resultados para “${busca.trim()}”` : `Nada encontrado para “${busca.trim()}”`}<//>
+    return html`<${H1}>${cs.length + fs.length + ss.length + naTv.length + ys.length ? `Resultados para “${busca.trim()}”` : `Nada encontrado para “${busca.trim()}”`}<//>
       ${[['Canais', cs], ['Passando agora', naTv], ['Filmes', fs]].map(([t, l]) => l.length > 0 && html`<section key=${t} className="pb-8" aria-label=${t}><h2 className="m-0 pb-3 text-xl font-semibold">${t}</h2><${Grade} itens=${l} cartao=${cartao} /></section>`)}
+      ${ys.length > 0 && html`<section className="pb-8" aria-label="Vídeos do YouTube"><h2 className="m-0 pb-3 text-xl font-semibold">Vídeos do YouTube</h2><ul className="list-none m-0 p-0 grid gap-x-4 gap-y-6 grid-cols-[repeat(auto-fill,minmax(158px,1fr))] md:grid-cols-[repeat(auto-fill,minmax(240px,1fr))]">${ys.map(c => html`<li key=${c.yt} className="min-w-0"><${CartaoVideo} c=${c} aoAbrir=${() => abrir(c, ys)} /></li>`)}</ul></section>`}
       ${ss.length > 0 && html`<section><h2 className="m-0 pb-3 text-xl font-semibold">Serviços grátis</h2>${servicos(ss)}</section>`}`; };
 
   const aba = ([id, nome, icone]) => html`<li key=${id} className="flex-1 md:flex-none"><button onClick=${() => irPara(id)} aria-current=${secao === id && !termo ? 'page' : undefined}
@@ -555,7 +613,7 @@ function App() {
     <header className="shrink-0 flex items-center gap-3 md:gap-6 h-16 md:h-[76px] px-4 md:px-6">
       <p className="m-0 shrink-0 md:w-[200px] flex items-center gap-2.5 text-xl font-bold"><${Icone} n="tv" s=${28} className="text-coral" /><span className="hidden md:inline">Janela Player</span></p>
       <label className="flex-1 max-w-[460px] mx-auto min-w-0 flex items-center gap-3 h-12 rounded-full bg-painel px-5 focus-within:outline focus-within:outline-2 focus-within:outline-coral">
-        <input id="busca" type="search" value=${busca} onChange=${e => setBusca(e.target.value)} placeholder="Buscar canal, programa ou filme" aria-label="Buscar canal, programa ou filme" className="w-full min-w-0 bg-transparent border-0 text-base text-texto placeholder:text-fraco !outline-none" /><${Icone} n="search" className="text-fraco" /></label>
+        <input id="busca" type="search" value=${busca} onChange=${e => setBusca(e.target.value)} placeholder="Buscar canal, filme ou vídeo" aria-label="Buscar canal, filme ou vídeo" className="w-full min-w-0 bg-transparent border-0 text-base text-texto placeholder:text-fraco !outline-none" /><${Icone} n="search" className="text-fraco" /></label>
       <div className="shrink-0 md:w-[200px] flex justify-end"><button id="abrir-listas" onClick=${() => setModal(true)} aria-label="Suas listas" title=${'Lista em uso: ' + tv.nome} className=${botao + ' rounded-full bg-painel hover:bg-alto !px-3 md:!px-5'}><${Icone} n="list-plus" s=${22} /><span className="hidden md:inline">Listas</span></button></div>
     </header>
     <div className="flex-1 min-h-0 flex flex-col-reverse md:flex-row">
@@ -563,7 +621,8 @@ function App() {
       <main ref=${rolo} className="relative flex-1 min-w-0 min-h-0 overflow-y-auto px-4 md:pl-4 md:pr-8 pb-28 md:pb-10 scroll-py-10">${termo ? resultados() : telas[secao]()}</main>
     </div>
   </div>
-  ${canal && html`<${Player} canal=${canal} agora=${noAr(canal)} proximos=${proximos(canal)} minuto=${minuto} fila=${tocando.fila} noAr=${noAr} anterior=${anterior} mini=${!cheio} aoMinimizar=${minimizar} aoExpandir=${expandir}
+  ${canal?.yt && cheio && html`<${PlayerYouTube} video=${canal} fila=${tocando.fila} aoAbrir=${tocar} aoFechar=${minimizar} />`}
+  ${canal && !canal.yt && html`<${Player} canal=${canal} agora=${noAr(canal)} proximos=${proximos(canal)} minuto=${minuto} fila=${tocando.fila} noAr=${noAr} anterior=${anterior} mini=${!cheio} aoMinimizar=${minimizar} aoExpandir=${expandir}
     aoAbrir=${tocar} favorito=${favSet.has(canal.url)} aoFavoritar=${() => favoritar(canal)} aoTrocar=${trocar} aoFechar=${fechar} />`}
   ${modal && html`<${Listas} listas=${listas} ativa=${ativa} aoUsar=${usar} aoAdicionar=${adicionar} aoApagar=${apagar} aoFechar=${() => setModal(false)} />`}<//>`;
 }
